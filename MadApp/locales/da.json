@@ -1,0 +1,49 @@
+{
+  "auth": {
+    "login": {
+      "title": "Velkommen tilbage",
+      "subtitle": "Log ind på din konto",
+      "email": "Email",
+      "password": "Adgangskode",
+      "submit": "Log ind",
+      "forgotPassword": "Glemt adgangskode?",
+      "noAccount": "Har du ikke en konto?",
+      "registerLink": "Opret dig her"
+    },
+    "register": {
+      "title": "Opret konto",
+      "name": "Fulde navn",
+      "nameRequired": "Indtast dit fulde navn",
+      "email": "Email",
+      "password": "Adgangskode",
+      "confirmPassword": "Bekræft adgangskode",
+      "submit": "Opret konto",
+      "hasAccount": "Har du allerede en konto?",
+      "loginLink": "Log ind",
+      "successMessage": "Tjek din email for at bekræfte din konto"
+    },
+    "errors": {
+      "invalidCredentials": "Forkert email eller adgangskode",
+      "emailNotConfirmed": "Du skal bekræfte din email først",
+      "passwordMismatch": "Adgangskoderne matcher ikke",
+      "passwordTooShort": "Adgangskoden skal mindst være 8 tegn",
+      "invalidEmail": "Indtast en gyldig emailadresse",
+      "generic": "Noget gik galt. Prøv igen."
+    }
+  },
+  "tabs": {
+    "recipes": "Opskrifter",
+    "community": "Community",
+    "pantry": "Lager",
+    "prices": "Priser"
+  },
+  "common": {
+    "save": "Gem",
+    "cancel": "Annuller",
+    "delete": "Slet",
+    "search": "Søg...",
+    "loading": "Indlæser...",
+    "retry": "Prøv igen",
+    "back": "Tilbage"
+  }
+}

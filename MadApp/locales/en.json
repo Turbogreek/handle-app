@@ -1,0 +1,49 @@
+{
+  "auth": {
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Log in to your account",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Log in",
+      "forgotPassword": "Forgot password?",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Create one"
+    },
+    "register": {
+      "title": "Create account",
+      "name": "Full name",
+      "nameRequired": "Enter your full name",
+      "email": "Email",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "submit": "Create account",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "successMessage": "Check your email to confirm your account"
+    },
+    "errors": {
+      "invalidCredentials": "Incorrect email or password",
+      "emailNotConfirmed": "You must confirm your email first",
+      "passwordMismatch": "Passwords do not match",
+      "passwordTooShort": "Password must be at least 8 characters",
+      "invalidEmail": "Enter a valid email address",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "tabs": {
+    "recipes": "Recipes",
+    "community": "Community",
+    "pantry": "Pantry",
+    "prices": "Prices"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "search": "Search...",
+    "loading": "Loading...",
+    "retry": "Try again",
+    "back": "Back"
+  }
+}
