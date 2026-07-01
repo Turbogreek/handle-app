@@ -4,26 +4,39 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Stack, useSegments, useRouter } from 'expo-router';
 import { useAuth } from '../lib/hooks/useAuth';
 
+function buildRedirectPath(segments: string[]) {
+  if (segments.length === 0) {
+    return '/';
+  }
+
+  const path = `/${segments.join('/')}`;
+  return path === '/login' || path.startsWith('/(auth)') ? '/' : path;
+}
+
 export default function RootLayout() {
   const { user, loading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
 
   const isAuthGroup = segments.includes('(auth)');
-  const isTabsGroup = segments.includes('(tabs)');
+  const isProtectedRoute = !isAuthGroup;
+  const redirectPath = buildRedirectPath(segments);
 
   useEffect(() => {
     if (loading) return;
 
-    if (user && !isTabsGroup) {
+    if (user && isAuthGroup) {
       router.replace('/');
       return;
     }
 
-    if (!user && !isAuthGroup) {
-      router.replace('/login');
+    if (!user && isProtectedRoute) {
+      router.replace({
+        pathname: '/login',
+        params: redirectPath !== '/' ? { redirect: redirectPath } : undefined,
+      });
     }
-  }, [loading, user, isAuthGroup, isTabsGroup, router]);
+  }, [loading, user, isAuthGroup, isProtectedRoute, redirectPath, router]);
 
   if (loading) {
     return (

@@ -1,0 +1,323 @@
+
+<h2 class="sr-only">Fase 2 prompt-kit – 9 trin til opskrifts-funktionalitet</h2>
+<style>
+.pc{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;margin-bottom:7px;}
+.ph{display:flex;align-items:center;gap:11px;padding:11px 14px;background:var(--color-background-primary);cursor:pointer;user-select:none;}
+.ph:hover{background:var(--color-background-secondary);}
+.pb{display:none;border-top:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);padding:12px 14px;}
+.pc.open .pb{display:block;}
+.pc.open .chv{transform:rotate(180deg);}
+.chv{transition:transform .2s;color:var(--color-text-tertiary);font-size:15px;flex-shrink:0;}
+.nbdg{width:22px;height:22px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--color-text-secondary);flex-shrink:0;}
+.pc.open .nbdg{background:var(--color-background-info);color:var(--color-text-info);}
+.cpybtn{font-size:11px;padding:3px 9px;cursor:pointer;border-radius:var(--border-radius-md);display:flex;align-items:center;gap:4px;flex-shrink:0;transition:all .15s;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);}
+.cpybtn:hover{background:var(--color-background-secondary);}
+.cpybtn.ok{background:var(--color-background-success);color:var(--color-text-success);border-color:transparent;}
+pre{margin:0;font-size:12px;line-height:1.65;color:var(--color-text-secondary);font-family:var(--font-mono);white-space:pre-wrap;word-break:break-word;}
+.badge{font-size:10px;padding:2px 7px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);color:var(--color-text-tertiary);flex-shrink:0;}
+.note{font-size:11px;color:var(--color-text-tertiary);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:7px 10px;margin-bottom:12px;display:flex;gap:7px;align-items:flex-start;}
+</style>
+<div style="padding:1rem 0">
+  <div class="note">
+    <i class="ti ti-info-circle" style="font-size:14px;flex-shrink:0;margin-top:1px" aria-hidden="true"></i>
+    <span>Fase 2 bygger ovenpå fase 1. Hver prompt antager at du har: Supabase-klient i <code>lib/supabase.ts</code>, tema i <code>constants/theme.ts</code>, i18n med <code>t()</code> og SQL-schema fra trin 9.</span>
+  </div>
+  <div id="cards"></div>
+</div>
+<script>
+const steps=[
+{n:1,title:"TypeScript-types & Zod-schemas",desc:"Definer alle recipe-typer og valideringsschemas",tag:"Fundament",
+prompt:`I already have: Expo Router app, Supabase client at lib/supabase.ts, theme at constants/theme.ts, i18n t() at lib/i18n.ts, and a SQL schema with tables: recipes, ingredients, steps, recipe_tags, saved_recipes.
+
+Step 1 — generate Supabase TypeScript types:
+  Run this command and paste the output into types/database.types.ts:
+  npx supabase gen types typescript --project-id YOUR_PROJECT_ID --schema public
+  Show me exactly how to run this and where to find my project ID in the Supabase dashboard.
+
+Step 2 — update types/index.ts with these app-level types:
+  export type Recipe = { id, user_id, title, description, image_url, prep_time_min, servings, is_public, is_standard, created_at, updated_at }
+  export type Ingredient = { id, recipe_id, name, amount, unit, sort_order }
+  export type Step = { id, recipe_id, description, sort_order, timer_seconds }
+  export type RecipeTag = { id, recipe_id, tag }
+  export type SavedRecipe = { user_id, recipe_id, is_pinned, is_starred, saved_at }
+  export type RecipeWithDetails = Recipe & { ingredients: Ingredient[], steps: Step[], tags: RecipeTag[], saved?: SavedRecipe }
+
+Step 3 — install Zod and create lib/schemas/recipe.schema.ts:
+  Zod schema for recipe creation form:
+  - title: string min 2 max 100
+  - description: string optional max 500
+  - prep_time_min: number positive optional
+  - servings: number min 1 max 100
+  - ingredients: array of { name: string min 1, amount: number optional, unit: string optional }
+  - steps: array of { description: string min 1, timer_seconds: number optional }
+  - tags: array of string max 10 items
+  Export the schema and infer the TypeScript type from it: export type RecipeFormData = z.infer<typeof recipeSchema>`},
+
+{n:2,title:"Recipe data hooks (læsning)",desc:"useRecipes og useRecipe — hent data fra Supabase",tag:"Data-lag",
+prompt:`I have Supabase client at lib/supabase.ts and types at types/index.ts (Recipe, Ingredient, Step, RecipeTag, SavedRecipe, RecipeWithDetails).
+
+Create these hooks in lib/hooks/useRecipes.ts:
+
+1. useRecipes(options?: { search?: string, tag?: string, onlyMine?: boolean, onlySaved?: boolean }):
+   - Fetches from recipes table, joined with ingredients, steps, recipe_tags
+   - Also joins saved_recipes for the current user to know is_pinned / is_starred
+   - If onlyMine: filter by user_id = current user
+   - If onlySaved: only return recipes the user has saved
+   - If search: filter where title ilike '%search%'
+   - If tag: filter by tag in recipe_tags
+   - Returns { recipes: RecipeWithDetails[], loading, error, refetch }
+
+2. useRecipe(id: string):
+   - Fetches a single recipe by id with full details (ingredients, steps, tags, saved status)
+   - Returns { recipe: RecipeWithDetails | null, loading, error, refetch }
+
+3. useMyRecipes():
+   - Shorthand for useRecipes({ onlyMine: true })
+
+Use useState + useEffect for data fetching. Include proper cleanup to avoid state updates on unmounted components. Handle Supabase errors and return them typed. All queries should use the typed supabase client from lib/supabase.ts.`},
+
+{n:3,title:"Opskrifter list-screen",desc:"Hoved-tab med FlashList, RecipeCard og søgefelt",tag:"UI",
+prompt:`I have useRecipes hook at lib/hooks/useRecipes.ts and RecipeWithDetails type. I need to build the main recipes tab.
+
+First install: npx expo install @shopify/flash-list
+
+1. Create components/recipes/RecipeCard.tsx:
+   - Props: { recipe: RecipeWithDetails, onPress: () => void }
+   - Shows: recipe image (with placeholder if null), title, prep time in minutes, serving count, tags (first 2), pin/star icons if saved
+   - Image: 100% width, 160px height, borderRadius from theme, resizeMode cover
+   - Tapping the card calls onPress
+   - Tapping pin/star icon toggles saved status (visual only for now, wire up in step 9)
+   - Use theme for all styling
+
+2. Update app/(tabs)/index.tsx (Opskrifter screen):
+   - Search input at the top (debounced 300ms)
+   - Horizontal scrollable tag filter row below search
+   - FlashList of RecipeCards below that
+   - Pull-to-refresh (onRefresh calls refetch)
+   - Empty state: illustration-free, just icon + "Ingen opskrifter endnu" text + "Opret din første" button
+   - Loading state: 3 skeleton placeholder cards (grey boxes with the same shape as RecipeCard)
+   - FAB (floating action button) bottom right: "+" → navigates to /recipes/create
+   - Use useRecipes() hook with search and tag filter state
+
+Also update app.json / app/_layout.tsx Stack to include a new route group:
+   app/recipes/_layout.tsx (Stack, headerShown: true, themed header)
+   app/recipes/create.tsx  (placeholder for now)
+   app/recipes/[id].tsx    (placeholder for now)`},
+
+{n:4,title:"Opskrift detail-screen",desc:"Fuld opskriftsvisning med portionsskalering",tag:"UI",
+prompt:`I have RecipeWithDetails type, useRecipe(id) hook, and a placeholder at app/recipes/[id].tsx.
+
+Build the full recipe detail screen at app/recipes/[id].tsx:
+
+Header area:
+  - Full-width hero image (200px tall) with a gradient overlay at the bottom
+  - Recipe title overlaid on gradient (white text)
+  - Back button top-left
+  - Edit button top-right (only visible if recipe.user_id === current user) → navigates to /recipes/[id]/edit
+  - Share / save icon top-right (for later — just render the icon, no logic)
+
+Info row below image:
+  - Prep time, servings (with +/- buttons to scale), tags as chips
+
+Serving scaler:
+  - Two small buttons (− and +) next to serving count
+  - Changing servings multiplies all ingredient amounts proportionally
+  - Show the scaled amount next to each ingredient (round to 1 decimal)
+
+Ingredients section:
+  - Section header "Ingredienser"
+  - List each ingredient: amount (scaled) + unit + name
+  - Checkbox-style tap to cross out (local state only, no persistence)
+
+Steps section:
+  - Section header "Fremgangsmåde"
+  - Numbered steps
+  - If timer_seconds is set: show a "Start timer" button that counts down (use a simple useState interval)
+  - Tap to highlight/dim a step as "done" (local state)
+
+Put everything in a ScrollView. Use theme for all styling. Show a skeleton loading state while useRecipe is fetching.`},
+
+{n:5,title:"Opret/rediger opskrift — formular-skal",desc:"Form-screen med grundlæggende felter og navigation",tag:"UI",
+prompt:`I have RecipeFormData type from Zod schema at lib/schemas/recipe.schema.ts. I need the create/edit form screen.
+
+Create app/recipes/create.tsx and app/recipes/[id]/edit.tsx — they should share one component:
+
+1. Create components/recipes/RecipeForm.tsx:
+   Props: { initialData?: RecipeFormData, onSubmit: (data: RecipeFormData) => Promise<void>, isLoading: boolean }
+   
+   Fields in order:
+   - Image picker area (tappable box, 100% width, 180px tall, dashed border when empty) — placeholder only, no logic yet
+   - Title input (required)
+   - Description input (multiline, optional, max 4 lines visible)
+   - Row: Prep time input (numeric, "minutter") + Servings input (numeric)
+   - Tags input: type a tag, press enter/space to add as a chip, tap chip to remove (max 10)
+   - Divider + "Ingredienser" section header → renders <IngredientsEditor /> placeholder
+   - Divider + "Fremgangsmåde" section header → renders <StepsEditor /> placeholder
+   - Submit button at the bottom
+
+2. app/recipes/create.tsx:
+   - Header title: "Ny opskrift"
+   - Renders <RecipeForm onSubmit={console.log} isLoading={false} />
+   
+3. app/recipes/[id]/edit.tsx:
+   - Use useRecipe(id) to get existing data
+   - Map RecipeWithDetails to RecipeFormData for initialData
+   - Header title: "Rediger opskrift"
+
+Use KeyboardAvoidingView + ScrollView. All validation feedback inline below each field (red helper text). Use theme throughout.`},
+
+{n:6,title:"Ingredienser & trin-editorer",desc:"Dynamiske lister til at tilføje, redigere og slette",tag:"UI",
+prompt:`I have RecipeForm.tsx with placeholder <IngredientsEditor /> and <StepsEditor /> components. Now build them.
+
+1. Create components/recipes/IngredientsEditor.tsx:
+   Props: { value: Ingredient[], onChange: (items: Ingredient[]) => void }
+   
+   Each ingredient row:
+   - Amount input (numeric, narrow, optional)
+   - Unit input (short text, "g / ml / stk", optional) 
+   - Name input (flex:1, required)
+   - Drag handle icon on the left (visual only — no drag-to-reorder yet)
+   - Delete icon on the right (removes that row)
+   
+   Below the list:
+   - "+ Tilføj ingrediens" text button (adds a new empty row and focuses its name input)
+   
+   When only one row exists, hide the delete icon. Max 50 ingredients.
+
+2. Create components/recipes/StepsEditor.tsx:
+   Props: { value: Step[], onChange: (items: Step[]) => void }
+   
+   Each step row:
+   - Step number badge on the left (auto-numbered, gray circle)
+   - Description input (multiline, flex:1)
+   - Timer button (clock icon) — tapping opens a small inline picker: 0, 5, 10, 15, 30, 45, 60 min — selected value shows as "⏱ 15 min" badge on the step
+   - Delete icon on the right
+   
+   Below the list:
+   - "+ Tilføj trin" text button
+   
+   Max 30 steps.
+
+Wire both editors into RecipeForm.tsx replacing the placeholders. Use react-hook-form (install it) to manage the full form state including these nested arrays. Integrate with the Zod schema from lib/schemas/recipe.schema.ts using @hookform/resolvers/zod.`},
+
+{n:7,title:"Supabase write-operationer",desc:"createRecipe, updateRecipe og deleteRecipe koblet til formularen",tag:"Data-lag",
+prompt:`I have RecipeForm.tsx using react-hook-form + Zod, and read hooks at lib/hooks/useRecipes.ts. Now add write operations.
+
+Create lib/hooks/useRecipeMutations.ts with these functions (not hooks, just async functions the form can call):
+
+async function createRecipe(data: RecipeFormData, userId: string): Promise<string>
+  1. Insert into recipes table → get back the new recipe id
+  2. Insert all ingredients (batch insert with recipe_id + sort_order = index)
+  3. Insert all steps (batch insert with recipe_id + sort_order = index)
+  4. Insert all tags (batch insert with recipe_id)
+  5. Return the new recipe id on success, throw on any error
+
+async function updateRecipe(id: string, data: RecipeFormData): Promise<void>
+  1. Update recipes row
+  2. Delete all existing ingredients, steps, tags for this recipe
+  3. Re-insert them fresh (simplest approach — no diffing needed)
+
+async function deleteRecipe(id: string): Promise<void>
+  1. Delete from recipes — cascade handles ingredients/steps/tags
+  2. Also delete from saved_recipes for this recipe
+
+Now wire these up:
+- app/recipes/create.tsx: onSubmit calls createRecipe, on success router.replace('/recipes/' + newId), show error toast on failure
+- app/recipes/[id]/edit.tsx: onSubmit calls updateRecipe, on success router.back(), add a delete button in the header that calls deleteRecipe then router.replace('/(tabs)/')
+
+Create a simple toast/snackbar component at components/ui/Toast.tsx for success/error feedback (just a temporary bottom banner, no library needed).`},
+
+{n:8,title:"Billede-upload",desc:"expo-image-picker + Supabase Storage integreret i formularen",tag:"Feature",
+prompt:`I have RecipeForm.tsx with a placeholder image picker area. Now implement real image upload.
+
+Install: npx expo install expo-image-picker
+
+1. Create lib/storage.ts:
+   async function uploadRecipeImage(uri: string, recipeId: string): Promise<string>
+   - Read the image from uri as base64 or blob
+   - Upload to Supabase Storage bucket "recipe-images" with path: {userId}/{recipeId}.jpg
+   - Return the public URL
+   - Handle errors (bucket not found, file too large > 5MB)
+
+   Also show me the Supabase dashboard steps to:
+   a) Create the "recipe-images" bucket (set to public)
+   b) Add a storage policy: authenticated users can upload to their own folder (userId/*)
+
+2. Create components/ui/ImagePicker.tsx:
+   Props: { value: string | null, onChange: (uri: string | null) => void }
+   - If no image: dashed border box with camera icon + "Tilføj billede" text
+   - If image set: show the image fullwidth, with a small "×" remove button top-right and a retake button bottom-right
+   - On tap (when empty): show ActionSheet with two options: "Tag billede" (camera) and "Vælg fra galleri" (library)
+   - Use expo-image-picker launchCameraAsync / launchImageLibraryAsync
+   - Request permissions before opening, show alert if denied
+   - Compress to quality 0.7, max width 1200px
+
+3. Wire into RecipeForm.tsx:
+   - Replace placeholder area with <ImagePicker value={imageUri} onChange={setImageUri} />
+   - In createRecipe / updateRecipe: if imageUri is a local file URI (starts with file://), call uploadRecipeImage first, then store the returned public URL in recipes.image_url`},
+
+{n:9,title:"Gem / pin / stjerne + søg & filter",desc:"Opskriftsbog-funktionalitet og filtrering på list-screen",tag:"Feature",
+prompt:`I have the RecipeCard component, the list screen, and the saved_recipes table. Now wire up bookmarking and finish the filter UI.
+
+1. Create lib/hooks/useSavedRecipe.ts:
+   - useToggleSave(recipeId): toggles a row in saved_recipes (insert if not exists, delete if exists)
+   - useTogglePin(recipeId): updates is_pinned on the saved_recipes row (auto-saves if not already saved)
+   - useToggleStar(recipeId): updates is_starred on the saved_recipes row
+   - Each should do an optimistic UI update (update local state immediately, revert on error)
+
+2. Wire into RecipeCard.tsx:
+   - Bookmark icon: calls useToggleSave — filled if saved, outline if not
+   - Pin icon: calls useTogglePin — show only if already saved
+   - Star icon: calls useToggleStar — show only if already saved
+   - Animate icon fill transition with Animated.spring (scale 1 → 1.3 → 1 on toggle)
+
+3. Update app/(tabs)/index.tsx filter row:
+   - Horizontal scroll of filter chips: "Alle", "Mine", "Gemte", "Pinnede", "Stjernede"
+   - Tapping a chip sets the active filter and passes options to useRecipes()
+   - Active chip: filled background (primary color), inactive: outlined
+   - Add a sort button (icon) that opens a bottom sheet with: "Nyeste", "Ældste", "Navn A-Z", "Kortest tilberedningstid"
+
+4. Update locales/da.json with all new strings:
+   saved, pinned, starred, all, mine, newest, oldest, name_az, shortest_prep,
+   add_to_saved, remove_from_saved, no_saved_recipes, no_results_for_search`}
+];
+
+const cont=document.getElementById('cards');
+let openIdx=null;
+function render(){
+  cont.innerHTML='';
+  steps.forEach((s,i)=>{
+    const open=openIdx===i;
+    const d=document.createElement('div');
+    d.className='pc'+(open?' open':'');
+    d.innerHTML=`
+      <div class="ph" onclick="toggle(${i})">
+        <div class="nbdg">${s.n}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+            <span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">${s.title}</span>
+            <span class="badge">${s.tag}</span>
+          </div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:1px">${s.desc}</div>
+        </div>
+        <button class="cpybtn" id="cpybtn${i}" onclick="event.stopPropagation();doCopy(${i})" aria-label="Kopiér prompt ${s.n}">
+          <i class="ti ti-copy" style="font-size:12px" aria-hidden="true"></i> Kopiér
+        </button>
+        <i class="ti ti-chevron-down chv" aria-hidden="true"></i>
+      </div>
+      ${open?`<div class="pb"><pre>${s.prompt}</pre></div>`:''}`;
+    cont.appendChild(d);
+  });
+}
+function toggle(i){openIdx=openIdx===i?null:i;render();}
+function doCopy(i){
+  navigator.clipboard.writeText(steps[i].prompt).then(()=>{
+    const btn=document.getElementById('cpybtn'+i);
+    if(!btn)return;
+    btn.classList.add('ok');
+    btn.innerHTML='<i class="ti ti-check" style="font-size:12px"></i> Kopieret!';
+    setTimeout(()=>{btn.classList.remove('ok');btn.innerHTML='<i class="ti ti-copy" style="font-size:12px"></i> Kopiér';},2000);
+  });
+}
+render();
+</script>

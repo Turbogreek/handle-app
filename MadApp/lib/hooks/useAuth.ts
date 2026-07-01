@@ -10,6 +10,10 @@ type AdminUser = {
   email: 'oliadmin';
 };
 
+export function isAdminUser(user: User | AdminUser | null): user is AdminUser {
+  return user?.id === 'admin';
+}
+
 export function useAuth() {
   const [user, setUser] = useState<User | AdminUser | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -80,5 +84,20 @@ export function useAuth() {
     };
   }, []);
 
-  return { user, session, loading };
+  const isAdmin = isAdminUser(user);
+  const isSupabaseUser = !!user && !isAdmin;
+
+  const signOut = async () => {
+    await AsyncStorage.removeItem(ADMIN_AUTH_KEY);
+
+    if (isSupabaseUser) {
+      await supabase.auth.signOut();
+      return;
+    }
+
+    setSession(null);
+    setUser(null);
+  };
+
+  return { user, session, loading, isAdmin, isSupabaseUser, signOut };
 }

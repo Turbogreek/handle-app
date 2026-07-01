@@ -1,0 +1,289 @@
+
+<h2 class="sr-only">Fase 1 prompt-kit – 9 trin til VS Code coding bot</h2>
+<style>
+.pc{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;margin-bottom:7px;}
+.ph{display:flex;align-items:center;gap:11px;padding:11px 14px;background:var(--color-background-primary);cursor:pointer;user-select:none;}
+.ph:hover{background:var(--color-background-secondary);}
+.pb{display:none;border-top:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);padding:12px 14px;}
+.pc.open .pb{display:block;}
+.pc.open .chv{transform:rotate(180deg);}
+.chv{transition:transform .2s;color:var(--color-text-tertiary);font-size:15px;flex-shrink:0;}
+.nbdg{width:22px;height:22px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--color-text-secondary);flex-shrink:0;}
+.pc.open .nbdg{background:var(--color-background-info);color:var(--color-text-info);}
+.cpybtn{font-size:11px;padding:3px 9px;cursor:pointer;border-radius:var(--border-radius-md);display:flex;align-items:center;gap:4px;flex-shrink:0;transition:all .15s;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);}
+.cpybtn:hover{background:var(--color-background-secondary);}
+.cpybtn.ok{background:var(--color-background-success);color:var(--color-text-success);border-color:transparent;}
+pre{margin:0;font-size:12px;line-height:1.65;color:var(--color-text-secondary);font-family:var(--font-mono);white-space:pre-wrap;word-break:break-word;}
+.note{font-size:11px;color:var(--color-text-tertiary);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:7px 10px;margin-bottom:12px;display:flex;gap:7px;align-items:flex-start;}
+</style>
+<div style="padding:1rem 0">
+  <div class="note">
+    <i class="ti ti-info-circle" style="font-size:14px;flex-shrink:0;margin-top:1px" aria-hidden="true"></i>
+    <span>Promptsne er på <strong>engelsk</strong> — coding-bots producerer bedre kode på engelsk, selvom appen er på dansk. Brug dem ét trin ad gangen og verificér at det virker, før du går videre.</span>
+  </div>
+  <div id="cards"></div>
+</div>
+<script>
+const steps=[
+{n:1,title:"Projektopsætning",desc:"Opret Expo-projektet og installér basis-afhængigheder",
+prompt:`I'm building a Danish recipe app called "MadApp" using Expo + React Native + TypeScript.
+
+First, create the project:
+  npx create-expo-app@latest MadApp --template blank-typescript
+
+Then give me the exact commands to install:
+  expo-router
+  @supabase/supabase-js
+  @react-native-async-storage/async-storage
+  react-native-url-polyfill
+  expo-localization
+  i18n-js
+
+After installing, show me:
+1. The updated app.json with scheme and main fields configured for Expo Router
+2. The updated package.json main field (should point to expo-router/entry)
+3. How to run the project with npx expo start
+
+Don't add any extra libraries beyond what's listed.`},
+
+{n:2,title:"Mappestruktur",desc:"Opbyg hele projektstrukturen med tomme placeholder-filer",
+prompt:`Create this folder structure for my Expo Router recipe app. Each file should only contain a minimal placeholder export — no real logic yet, just enough to compile.
+
+app/
+  _layout.tsx          (root layout — just export <Slot /> for now)
+  (auth)/
+    _layout.tsx        (Stack layout)
+    login.tsx
+    register.tsx
+  (tabs)/
+    _layout.tsx        (Tabs layout with 4 tabs)
+    index.tsx          (Opskrifter)
+    community.tsx
+    lager.tsx
+    priser.tsx
+
+components/
+  ui/
+    Button.tsx
+    Input.tsx
+    Card.tsx
+
+constants/
+  theme.ts             (empty object export for now)
+
+lib/
+  supabase.ts
+  i18n.ts
+
+types/
+  index.ts
+
+locales/
+  da.json              ({ })
+  en.json              ({ })
+
+Each screen file: export a default component rendering a <View><Text>ScreenName</Text></View>.
+Show me all files. I'll implement them one by one in the next steps.`},
+
+{n:3,title:"Design-system",desc:"Farver, typografi og spacing i constants/theme.ts",
+prompt:`Build a complete design system in constants/theme.ts for a Danish food/recipe app.
+
+Colors — warm, food-inspired palette:
+  primary: a warm terracotta/orange range (50 through 900 scale)
+  secondary: a muted sage green range
+  neutral: gray scale (50 through 900)
+  semantic: success (green), error (red), warning (amber), info (blue)
+  Each color needs: main, light, dark, and a contrasting text color
+
+Typography:
+  sizes — xs:12, sm:13, base:15, md:16, lg:18, xl:22, 2xl:28, 3xl:34
+  lineHeights matching each size
+  weights — regular:400, medium:500, semibold:600, bold:700
+
+Spacing (4px base unit):
+  xs:4, sm:8, md:12, lg:16, xl:24, 2xl:32, 3xl:48, 4xl:64
+
+Border radius:
+  xs:4, sm:8, md:12, lg:16, xl:24, full:9999
+
+Shadows (React Native compatible, includes elevation for Android):
+  sm, md, lg
+
+Export: a typed const theme = { colors, typography, spacing, borderRadius, shadows }
+Also export TypeScript types for the whole theme. No imports from React Native needed — pure data.`},
+
+{n:4,title:"Tab-navigation",desc:"Expo Router Tabs med 4 faner og korrekte ikoner",
+prompt:`Set up tab navigation in app/(tabs)/_layout.tsx using Expo Router's Tabs component.
+
+4 tabs (in this order):
+  index.tsx    → Ionicons "restaurant-outline"   → label "Opskrifter"
+  community    → Ionicons "people-outline"        → label "Community"
+  lager        → Ionicons "cube-outline"          → label "Lager"
+  priser       → Ionicons "pricetag-outline"      → label "Priser"
+
+Styling:
+  - tabBarActiveTintColor: primary color from constants/theme.ts
+  - tabBarInactiveTintColor: neutral gray
+  - tabBarStyle: white background, top border (0.5px, light gray)
+  - headerShown: false on all screens
+  - tabBarLabelStyle: fontSize 11, fontWeight 500
+
+Also update app/_layout.tsx (root layout):
+  - Wrap everything in SafeAreaProvider from react-native-safe-area-context
+  - Use expo-router Stack with two route groups: (auth) and (tabs)
+  - headerShown: false on both groups
+  - For now just render the Stack — auth redirect logic comes in a later step`},
+
+{n:5,title:"Supabase-klient",desc:"Konfigurér Supabase med env-variabler og TypeScript-types",
+prompt:`Set up the Supabase client in lib/supabase.ts for my Expo React Native app.
+
+lib/supabase.ts:
+  - First line: import 'react-native-url-polyfill/auto'
+  - Use createClient from @supabase/supabase-js
+  - Read EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY from process.env
+  - Session storage: LargeSecureStore using expo-secure-store OR AsyncStorage (pick the simpler one and explain why)
+  - Export a typed supabase client using the Database type from types/index.ts
+
+types/index.ts:
+  - Export a placeholder Database type with the correct Supabase structure (Tables, Views, Functions) — empty for now, we'll fill it in later
+
+Also show me:
+  1. A .env file with placeholder values and a comment showing where to find them in Supabase dashboard (Settings → API)
+  2. A .env.example to commit to git
+  3. That .env is in .gitignore
+
+Keep it minimal — no helper functions yet, just the client setup.`},
+
+{n:6,title:"Auth-screens UI",desc:"Login og register — kun visuelt layout, ingen logik",
+prompt:`Create the UI for two auth screens. No Supabase calls yet — just the visual layout with useState for form fields and a console.log on submit.
+
+app/(auth)/login.tsx:
+  - "Velkommen tilbage" title, "Log ind på din konto" subtitle
+  - Email input: keyboardType email-address, autoCapitalize none, autoCorrect false
+  - Password input: secureTextEntry true
+  - "Log ind" button — shows ActivityIndicator when isLoading is true
+  - "Glemt adgangskode?" text link (no functionality)
+  - "Har du ikke en konto? Opret dig her" — navigates to /register with router.push
+  - Error message area: only visible when errorMsg state is non-empty (red text)
+
+app/(auth)/register.tsx:
+  - "Opret konto" title
+  - Full name, email, password, confirm password inputs
+  - "Opret konto" button with loading state
+  - "Har du allerede en konto? Log ind" → navigates to /login
+  - Error message area
+
+Both screens:
+  - KeyboardAvoidingView (behavior: padding on iOS, height on Android)
+  - ScrollView so it works on small screens
+  - Styled using constants/theme.ts — consistent padding, input height 48px, button height 52px
+  - No images, no logos — clean and minimal`},
+
+{n:7,title:"Auth-logik",desc:"Supabase auth + useAuth-hook + session-håndtering i _layout",
+prompt:`Wire up Supabase authentication to my existing screens and add session management.
+
+1. lib/hooks/useAuth.ts — new file:
+   - Subscribe to supabase.auth.onAuthStateChange
+   - Return { user, session, loading }
+   - Unsubscribe on cleanup
+
+2. app/_layout.tsx — update:
+   - Use useAuth() to get { user, loading }
+   - Use useSegments() and useRouter() from expo-router
+   - In a useEffect: if loading do nothing; if user + in (auth) group → router.replace('/(tabs)/'); if no user + in (tabs) group → router.replace('/(auth)/login')
+   - Show a centered ActivityIndicator while loading is true
+
+3. app/(auth)/login.tsx — add logic:
+   - On submit: call supabase.auth.signInWithPassword({ email, password })
+   - Map error messages to Danish:
+       "Invalid login credentials" → "Forkert email eller adgangskode"
+       "Email not confirmed" → "Du skal bekræfte din email først"
+   - Wrap in try/catch, set isLoading before and after
+
+4. app/(auth)/register.tsx — add logic:
+   - Validate before calling Supabase: passwords match, min 8 chars, valid email format
+   - Call supabase.auth.signUp with full_name in options.data
+   - On success: show "Tjek din email for at bekræfte din konto" and disable form
+   - On Supabase error: show Danish message`},
+
+{n:8,title:"Dansk lokalisering",desc:"i18n opsætning med da.json og brug af t() i screens",
+prompt:`Set up Danish localization using expo-localization and i18n-js.
+
+lib/i18n.ts:
+  - Use getLocales() from expo-localization to detect device language
+  - Initialize i18n-js with da as default, en as fallback
+  - Export a t(key: string) function that resolves nested keys like t('auth.login.title')
+
+locales/da.json — create with this structure:
+{
+  "auth": {
+    "login": { "title": "Velkommen tilbage", "subtitle": "Log ind på din konto", "email": "Email", "password": "Adgangskode", "submit": "Log ind", "forgotPassword": "Glemt adgangskode?", "noAccount": "Har du ikke en konto?", "registerLink": "Opret dig her" },
+    "register": { "title": "Opret konto", "name": "Fulde navn", "confirmPassword": "Bekræft adgangskode", "submit": "Opret konto", "hasAccount": "Har du allerede en konto?", "loginLink": "Log ind", "successMessage": "Tjek din email for at bekræfte din konto" },
+    "errors": { "invalidCredentials": "Forkert email eller adgangskode", "emailNotConfirmed": "Du skal bekræfte din email først", "passwordMismatch": "Adgangskoderne matcher ikke", "passwordTooShort": "Adgangskoden skal mindst være 8 tegn", "invalidEmail": "Indtast en gyldig emailadresse", "generic": "Noget gik galt. Prøv igen." }
+  },
+  "tabs": { "recipes": "Opskrifter", "community": "Community", "pantry": "Lager", "prices": "Priser" },
+  "common": { "save": "Gem", "cancel": "Annuller", "delete": "Slet", "search": "Søg...", "loading": "Indlæser...", "retry": "Prøv igen", "back": "Tilbage" }
+}
+
+locales/en.json — create the English equivalent.
+
+Then update both auth screens to replace all hardcoded Danish strings with t() calls. Show me one complete updated file as an example.`},
+
+{n:9,title:"Database-schema",desc:"SQL til Supabase — tabeller, RLS-policies og TypeScript-types",
+prompt:`Write the complete SQL schema for my Danish recipe app. It should be ready to paste into the Supabase SQL editor (Database → SQL Editor).
+
+Tables:
+  profiles      — id uuid PK (FK → auth.users), full_name text, avatar_url text, created_at timestamptz default now()
+  recipes       — id uuid PK default gen_random_uuid(), user_id uuid FK → profiles, title text NOT NULL, description text, image_url text, prep_time_min int, servings int, is_public bool default false, is_standard bool default false, created_at timestamptz, updated_at timestamptz
+  ingredients   — id uuid PK, recipe_id uuid FK → recipes ON DELETE CASCADE, name text NOT NULL, amount numeric, unit text, sort_order int
+  steps         — id uuid PK, recipe_id uuid FK → recipes ON DELETE CASCADE, description text NOT NULL, sort_order int, timer_seconds int
+  recipe_tags   — id uuid PK, recipe_id uuid FK → recipes ON DELETE CASCADE, tag text NOT NULL
+  saved_recipes — user_id uuid FK → profiles, recipe_id uuid FK → recipes, is_pinned bool default false, is_starred bool default false, saved_at timestamptz default now(), PRIMARY KEY (user_id, recipe_id)
+  pantry_items  — id uuid PK, user_id uuid FK → profiles, name text NOT NULL, barcode text, amount numeric, unit text, expires_at timestamptz, added_at timestamptz default now()
+
+Include:
+  - ALTER TABLE ... ENABLE ROW LEVEL SECURITY on every table
+  - RLS policies: users can SELECT/INSERT/UPDATE/DELETE their own rows; recipes WHERE is_public = true are SELECT-able by all authenticated users
+  - Trigger function: auto-create a profile row when a new row is inserted into auth.users
+  - Indexes: user_id on all user-owned tables, recipe_id on ingredients/steps/tags, is_public on recipes
+  - updated_at trigger on recipes: auto-set to now() on UPDATE
+
+After the SQL, generate the complete TypeScript Database type for types/index.ts matching this schema.`}
+];
+
+const cont=document.getElementById('cards');
+let openIdx=null;
+function render(){
+  cont.innerHTML='';
+  steps.forEach((s,i)=>{
+    const open=openIdx===i;
+    const d=document.createElement('div');
+    d.className='pc'+(open?' open':'');
+    d.innerHTML=`
+      <div class="ph" onclick="toggle(${i})">
+        <div class="nbdg">${s.n}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">${s.title}</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:1px">${s.desc}</div>
+        </div>
+        <button class="cpybtn" id="cpybtn${i}" onclick="event.stopPropagation();doCopy(${i})" aria-label="Kopiér prompt ${s.n}">
+          <i class="ti ti-copy" style="font-size:12px" aria-hidden="true"></i> Kopiér
+        </button>
+        <i class="ti ti-chevron-down chv" aria-hidden="true"></i>
+      </div>
+      ${open?`<div class="pb"><pre>${s.prompt}</pre></div>`:''}`;
+    cont.appendChild(d);
+  });
+}
+function toggle(i){openIdx=openIdx===i?null:i;render();}
+function doCopy(i){
+  navigator.clipboard.writeText(steps[i].prompt).then(()=>{
+    const btn=document.getElementById('cpybtn'+i);
+    if(!btn)return;
+    btn.classList.add('ok');
+    btn.innerHTML='<i class="ti ti-check" style="font-size:12px"></i> Kopieret!';
+    setTimeout(()=>{btn.classList.remove('ok');btn.innerHTML='<i class="ti ti-copy" style="font-size:12px"></i> Kopiér';},2000);
+  });
+}
+render();
+</script>

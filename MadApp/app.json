@@ -19,6 +19,14 @@
       },
       "predictiveBackGestureEnabled": false
     },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Giv adgang til dine billeder for at tilføje fotos til opskrifter."
+        }
+      ]
+    ],
     "web": {
       "favicon": "./assets/favicon.png"
     }

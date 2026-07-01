@@ -2,7 +2,12 @@
   "auth": {
     "login": {
       "title": "Welcome back",
-      "subtitle": "Log in to your account",
+      "subtitle": "Sign in with a real account, or continue in the local admin testing flow",
+      "devBadge": "Development",
+      "devTitle": "Continue as local admin",
+      "devBody": "Use this on the current device when you want to test create, edit, and delete locally without Supabase persistence. Saved recipes, favorites, and cloud image uploads still require a real account.",
+      "devSubmit": "Continue locally",
+      "realAccountTitle": "Sign in with real account",
       "email": "Email",
       "password": "Password",
       "submit": "Log in",
@@ -37,6 +42,29 @@
     "pantry": "Pantry",
     "prices": "Prices"
   },
+  "recipes": {
+    "scopes": {
+      "all": "All",
+      "mine": "Mine",
+      "saved": "Saved",
+      "pinned": "Pinned",
+      "starred": "Starred"
+    },
+    "sort": {
+      "title": "Sort",
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "nameAz": "Name A-Z",
+      "shortestPrep": "Shortest prep time"
+    },
+    "allTags": "All tags",
+    "createFirst": "Create your first",
+    "empty": {
+      "default": "No recipes yet",
+      "saved": "No saved recipes yet",
+      "search": "No results for your search"
+    }
+  },
   "common": {
     "save": "Save",
     "cancel": "Cancel",
@@ -44,6 +72,8 @@
     "search": "Search...",
     "loading": "Loading...",
     "retry": "Try again",
-    "back": "Back"
+    "back": "Back",
+    "no_saved_recipes": "No saved recipes yet",
+    "no_results_for_search": "No results for your search"
   }
 }

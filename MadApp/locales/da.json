@@ -2,7 +2,12 @@
   "auth": {
     "login": {
       "title": "Velkommen tilbage",
-      "subtitle": "Log ind på din konto",
+      "subtitle": "Log ind med en rigtig konto, eller forts\u00e6t i lokalt admin-testflow",
+      "devBadge": "Udvikling",
+      "devTitle": "Forts\u00e6t som lokal admin",
+      "devBody": "Brug dette p\u00e5 denne enhed, hvis du vil teste opret, rediger og slet lokalt uden Supabase-gemning. Gemte opskrifter, favoritter og cloud-billeder kr\u00e6ver stadig en rigtig konto.",
+      "devSubmit": "Forts\u00e6t lokalt",
+      "realAccountTitle": "Log ind med rigtig konto",
       "email": "Email",
       "password": "Adgangskode",
       "submit": "Log ind",
@@ -16,19 +21,19 @@
       "nameRequired": "Indtast dit fulde navn",
       "email": "Email",
       "password": "Adgangskode",
-      "confirmPassword": "Bekræft adgangskode",
+      "confirmPassword": "Bekr\u00e6ft adgangskode",
       "submit": "Opret konto",
       "hasAccount": "Har du allerede en konto?",
       "loginLink": "Log ind",
-      "successMessage": "Tjek din email for at bekræfte din konto"
+      "successMessage": "Tjek din email for at bekr\u00e6fte din konto"
     },
     "errors": {
       "invalidCredentials": "Forkert email eller adgangskode",
-      "emailNotConfirmed": "Du skal bekræfte din email først",
+      "emailNotConfirmed": "Du skal bekr\u00e6fte din email f\u00f8rst",
       "passwordMismatch": "Adgangskoderne matcher ikke",
-      "passwordTooShort": "Adgangskoden skal mindst være 8 tegn",
+      "passwordTooShort": "Adgangskoden skal mindst v\u00e6re 8 tegn",
       "invalidEmail": "Indtast en gyldig emailadresse",
-      "generic": "Noget gik galt. Prøv igen."
+      "generic": "Noget gik galt. Pr\u00f8v igen."
     }
   },
   "tabs": {
@@ -37,13 +42,38 @@
     "pantry": "Lager",
     "prices": "Priser"
   },
+  "recipes": {
+    "scopes": {
+      "all": "Alle",
+      "mine": "Mine",
+      "saved": "Gemte",
+      "pinned": "Pinnede",
+      "starred": "Stjernede"
+    },
+    "sort": {
+      "title": "Sort\u00e9r",
+      "newest": "Nyeste",
+      "oldest": "\u00c6ldste",
+      "nameAz": "Navn A-Z",
+      "shortestPrep": "Kortest tilberedningstid"
+    },
+    "allTags": "Alle tags",
+    "createFirst": "Opret din f\u00f8rste",
+    "empty": {
+      "default": "Ingen opskrifter endnu",
+      "saved": "Ingen gemte opskrifter endnu",
+      "search": "Ingen resultater for din s\u00f8gning"
+    }
+  },
   "common": {
     "save": "Gem",
     "cancel": "Annuller",
     "delete": "Slet",
-    "search": "Søg...",
-    "loading": "Indlæser...",
-    "retry": "Prøv igen",
-    "back": "Tilbage"
+    "search": "S\u00f8g...",
+    "loading": "Indl\u00e6ser...",
+    "retry": "Pr\u00f8v igen",
+    "back": "Tilbage",
+    "no_saved_recipes": "Ingen gemte opskrifter endnu",
+    "no_results_for_search": "Ingen resultater for din s\u00f8gning"
   }
 }

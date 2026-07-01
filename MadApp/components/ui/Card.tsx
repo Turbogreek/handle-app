@@ -1,4 +1,5 @@
-import { View, StyleSheet, ReactNode } from 'react-native';
+import type { ReactNode } from "react";
+import { View, StyleSheet } from "react-native";
 
 interface CardProps {
   children: ReactNode;
@@ -14,11 +15,11 @@ export default function Card({ children }: CardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFF',
+    backgroundColor: "#FFF",
     borderRadius: 8,
     padding: 16,
     marginVertical: 8,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 3,

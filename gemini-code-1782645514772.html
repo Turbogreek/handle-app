@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MadHub Mobil App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Skjul scrollbar for et mere rent app-look */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-900 md:py-8 flex justify-center items-center min-h-screen font-sans">
+
+    <div class="w-full max-w-md h-[100vh] md:h-[850px] bg-gray-50 md:rounded-[40px] shadow-2xl overflow-hidden relative flex flex-col border border-gray-200 md:border-8 md:border-gray-800">
+        
+        <div class="hidden md:flex justify-between items-center px-6 pt-3 pb-2 bg-white text-xs font-semibold text-gray-500 z-50">
+            <span>13:37</span>
+            <div class="flex items-center gap-1.5">
+                <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+                <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                <i data-lucide="battery" class="w-4 h-4"></i>
+            </div>
+        </div>
+
+        <header class="bg-white px-4 py-3 flex justify-between items-center border-b border-gray-100 sticky top-0 z-40 shrink-0">
+            <div class="flex items-center gap-2">
+                <div class="p-1.5 bg-emerald-100 rounded-xl">
+                    <i data-lucide="utensils-crossicons" class="w-5 h-5 text-emerald-600"></i>
+                </div>
+                <span class="text-lg font-black tracking-tight text-gray-900" id="app-title">Markedsplads</span>
+            </div>
+            <button class="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition">
+                <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+        </header>
+
+        <main class="flex-1 overflow-y-auto pb-24 no-scrollbar px-4 pt-4">
+            
+            <div id="view-marketplace" class="space-y-4">
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <span class="bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-full whitespace-nowrap shadow-xs">Alle</span>
+                    <span class="bg-white text-gray-600 border border-gray-200 text-xs font-semibold px-4 py-2 rounded-full whitespace-nowrap">Aftensmad</span>
+                    <span class="bg-white text-gray-600 border border-gray-200 text-xs font-semibold px-4 py-2 rounded-full whitespace-nowrap">Hurtig ( <15 min )</span>
+                    <span class="bg-white text-gray-600 border border-gray-200 text-xs font-semibold px-4 py-2 rounded-full whitespace-nowrap">Sunde valg</span>
+                </div>
+
+                <div class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm relative flex flex-col">
+                    <div class="relative h-44 bg-gray-200">
+                        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80" alt="Pizza" class="w-full h-full object-cover">
+                        <button onclick="toggleSave(this)" class="absolute top-3 right-3 p-2 bg-white/90 backdrop-blur-md rounded-full shadow-md text-gray-600 active:scale-95 transition">
+                            <i data-lucide="heart" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Aftensmad</span>
+                                <span class="text-xs text-gray-400">Af Signe M.</span>
+                            </div>
+                            <h3 class="text-base font-bold text-gray-900 leading-snug mb-1">Surdejspizza med Seranoskinke</h3>
+                        </div>
+                        
+                        <div class="mt-3 pt-3 border-t border-gray-50 flex justify-between items-center">
+                            <div class="flex items-center gap-1.5 text-xs text-gray-500">
+                                <i data-lucide="shopping-cart" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                <span>Pris i Føtex/Netto:</span>
+                            </div>
+                            <span class="text-sm font-extrabold text-emerald-600">64,50 kr.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm relative flex flex-col">
+                    <div class="relative h-44 bg-gray-200">
+                        <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80" alt="Salat" class="w-full h-full object-cover">
+                        <button onclick="toggleSave(this)" class="absolute top-3 right-3 p-2 bg-white/90 backdrop-blur-md rounded-full shadow-md text-gray-600 active:scale-95 transition">
+                            <i data-lucide="heart" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-green-600">Sund & Nem</span>
+                                <span class="text-xs text-gray-400">Af Jonas K.</span>
+                            </div>
+                            <h3 class="text-base font-bold text-gray-900 leading-snug mb-1">Buddha Bowl med Tofu</h3>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-gray-50 flex justify-between items-center">
+                            <div class="flex items-center gap-1.5 text-xs text-gray-500">
+                                <i data-lucide="shopping-cart" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                <span>Pris i Føtex/Netto:</span>
+                            </div>
+                            <span class="text-sm font-extrabold text-emerald-600">42,25 kr.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-my-recipes" class="space-y-4 hidden">
+                <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-center mb-2">
+                    <p class="text-xs text-emerald-800 font-medium">Her ser du dine egne retter samt dem, du har trykket ❤️ på ude på markedspladsen.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex gap-3 items-center">
+                    <div class="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center text-gray-400 shrink-0">
+                        <i data-lucide="image" class="w-6 h-6"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="text-[10px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded-md font-bold uppercase">Min Egen</span>
+                        <h3 class="text-sm font-bold text-gray-900 truncate mt-0.5">Mors Hemmelige Kødsovs</h3>
+                        <p class="text-xs text-emerald-600 font-semibold mt-1">Salling pris: ~89 kr.</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                </div>
+            </div>
+
+        </main>
+
+        <nav class="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-6 py-2 flex justify-between items-center z-40 pb-4 md:pb-4">
+            <button onclick="switchTab('marketplace')" id="btn-market" class="flex flex-col items-center gap-1 text-emerald-600 transition active:scale-95">
+                <i data-lucide="store" class="w-6 h-6"></i>
+                <span class="text-[10px] font-bold">Marked</span>
+            </button>
+
+            <button onclick="openModal()" class="flex flex-col items-center justify-center bg-emerald-600 text-white w-12 h-12 rounded-full shadow-lg transform -translate-y-4 active:scale-95 transition border-4 border-gray-50">
+                <i data-lucide="plus" class="w-6 h-6"></i>
+            </button>
+
+            <button onclick="switchTab('my-recipes')" id="btn-my" class="flex flex-col items-center gap-1 text-gray-400 transition active:scale-95">
+                <i data-lucide="book-open" class="w-6 h-6"></i>
+                <span class="text-[10px] font-medium">Mine retter</span>
+            </button>
+        </nav>
+
+        <div id="add-modal" class="absolute inset-0 bg-black/60 backdrop-blur-xs z-50 flex flex-col justify-end hidden">
+            <div class="bg-white rounded-t-3xl p-5 max-h-[85%] overflow-y-auto space-y-4 shadow-2xl">
+                <div class="w-12 h-1.5 bg-gray-200 rounded-full mx-auto mb-2"></div>
+                
+                <div class="flex justify-between items-center">
+                    <h2 class="text-lg font-black text-gray-900">Opret ny opskrift</h2>
+                    <button onclick="closeModal()" class="p-1 bg-gray-100 rounded-full text-gray-500">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <form class="space-y-4" onsubmit="event.preventDefault(); closeModal();">
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Hvad skal retten hedde?</label>
+                        <input type="text" placeholder="F.eks. Cremet Pasta med laks" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Ingredienser (Brugt til Salling API)</label>
+                        <div class="space-y-2">
+                            <input type="text" placeholder="F.eks. 500g Pasta" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <input type="text" placeholder="F.eks. 200g Laks" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-xl shadow-md hover:bg-emerald-700 transition text-sm">
+                            Gem og udgiv til markedet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Start ikoner
+        lucide.createIcons();
+
+        // Skift skærm (Tabs)
+        function switchTab(tab) {
+            const marketView = document.getElementById('view-marketplace');
+            const myRecipesView = document.getElementById('view-my-recipes');
+            const appTitle = document.getElementById('app-title');
+            
+            const btnMarket = document.getElementById('btn-market');
+            const btnMy = document.getElementById('btn-my');
+
+            if (tab === 'marketplace') {
+                marketView.classList.remove('hidden');
+                myRecipesView.classList.add('hidden');
+                appTitle.innerText = "Markedsplads";
+                
+                // Opdater ikoner/farver i bundmenu
+                btnMarket.className = "flex flex-col items-center gap-1 text-emerald-600 transition";
+                btnMy.className = "flex flex-col items-center gap-1 text-gray-400 transition";
+            } else {
+                marketView.classList.add('hidden');
+                myRecipesView.classList.remove('hidden');
+                appTitle.innerText = "Mine Opskrifter";
+                
+                // Opdater ikoner/farver i bundmenu
+                btnMarket.className = "flex flex-col items-center gap-1 text-gray-400 transition";
+                btnMy.className = "flex flex-col items-center gap-1 text-emerald-600 transition";
+            }
+        }
+
+        // Modal styring (Bottom Sheet)
+        function openModal() {
+            document.getElementById('add-modal').classList.remove('hidden');
+        }
+        function closeModal() {
+            document.getElementById('add-modal').classList.add('hidden');
+        }
+
+        // Hjerte/Gem funktion
+        function toggleSave(btn) {
+            const icon = btn.querySelector('i');
+            if (icon.getAttribute('fill') === 'currentColor') {
+                icon.removeAttribute('fill');
+                icon.classList.remove('text-red-500');
+                icon.classList.add('text-gray-600');
+            } else {
+                icon.setAttribute('fill', 'currentColor');
+                icon.classList.remove('text-gray-600');
+                icon.classList.add('text-red-500');
+            }
+        }
+    </script>
+</body>
+</html>

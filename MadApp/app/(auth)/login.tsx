@@ -11,7 +11,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { theme } from '../../constants/theme';
 import { supabase } from '../../lib/supabase';
 import { t } from '../../lib/i18n';
@@ -32,12 +32,42 @@ const translateLoginError = (message: string) => {
   return t('auth.errors.generic');
 };
 
+const sanitizeRedirect = (value: string | string[] | undefined) => {
+  const redirect = Array.isArray(value) ? value[0] : value;
+
+  if (!redirect || !redirect.startsWith('/')) {
+    return '/';
+  }
+
+  if (redirect.startsWith('/login') || redirect.startsWith('/(auth)')) {
+    return '/';
+  }
+
+  return redirect;
+};
+
 export default function LoginScreen() {
   const router = useRouter();
+  const { redirect } = useLocalSearchParams<{ redirect?: string }>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const redirectPath = sanitizeRedirect(redirect);
+
+  const continueAsLocalAdmin = async () => {
+    setErrorMsg('');
+    setIsLoading(true);
+
+    try {
+      await AsyncStorage.setItem(ADMIN_AUTH_KEY, 'true');
+      router.replace(redirectPath);
+    } catch (error) {
+      setErrorMsg(t('auth.errors.generic'));
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleSubmit = async () => {
     setErrorMsg('');
@@ -46,7 +76,7 @@ export default function LoginScreen() {
     try {
       if (email.trim() === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
         await AsyncStorage.setItem(ADMIN_AUTH_KEY, 'true');
-        router.replace('/');
+        router.replace(redirectPath);
         return;
       }
 
@@ -60,7 +90,7 @@ export default function LoginScreen() {
         return;
       }
 
-      router.replace('/');
+      router.replace(redirectPath);
     } catch (error) {
       setErrorMsg(t('auth.errors.generic'));
     } finally {
@@ -79,7 +109,29 @@ export default function LoginScreen() {
           <Text style={styles.subtitle}>{t('auth.login.subtitle')}</Text>
         </View>
 
+        <View style={styles.modeCard}>
+          <View style={styles.modePill}>
+            <Text style={styles.modePillText}>{t('auth.login.devBadge')}</Text>
+          </View>
+          <Text style={styles.modeTitle}>{t('auth.login.devTitle')}</Text>
+          <Text style={styles.modeBody}>{t('auth.login.devBody')}</Text>
+          <TouchableOpacity
+            style={styles.secondaryButton}
+            onPress={continueAsLocalAdmin}
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <ActivityIndicator color={theme.colors.secondary.dark} />
+            ) : (
+              <Text style={styles.secondaryButtonText}>
+                {t('auth.login.devSubmit')}
+              </Text>
+            )}
+          </TouchableOpacity>
+        </View>
+
         <View style={styles.form}>
+          <Text style={styles.formTitle}>{t('auth.login.realAccountTitle')}</Text>
           <TextInput
             style={styles.input}
             placeholder={t('auth.login.email')}
@@ -134,7 +186,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   header: {
-    marginBottom: theme.spacing['2xl'],
+    marginBottom: theme.spacing.xl,
   },
   title: {
     fontSize: theme.typography.sizes['2xl'],
@@ -147,8 +199,47 @@ const styles = StyleSheet.create({
     color: theme.colors.neutral[600],
     lineHeight: theme.typography.lineHeights.base,
   },
+  modeCard: {
+    marginBottom: theme.spacing.xl,
+    padding: theme.spacing.lg,
+    borderRadius: theme.borderRadius.xl,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: theme.colors.secondary[100],
+    ...theme.shadows.md,
+  },
+  modePill: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 6,
+    borderRadius: theme.borderRadius.full,
+    backgroundColor: theme.colors.secondary[100],
+  },
+  modePillText: {
+    color: theme.colors.secondary.dark,
+    fontSize: theme.typography.sizes.xs,
+    fontWeight: '700',
+  },
+  modeTitle: {
+    marginTop: theme.spacing.md,
+    fontSize: theme.typography.sizes.lg,
+    fontWeight: '700',
+    color: theme.colors.neutral[900],
+  },
+  modeBody: {
+    marginTop: theme.spacing.xs,
+    color: theme.colors.neutral[600],
+    fontSize: theme.typography.sizes.sm,
+    lineHeight: theme.typography.lineHeights.base,
+  },
   form: {
     width: '100%',
+  },
+  formTitle: {
+    marginBottom: theme.spacing.md,
+    color: theme.colors.neutral[900],
+    fontSize: theme.typography.sizes.md,
+    fontWeight: '700',
   },
   input: {
     height: 48,
@@ -169,10 +260,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: theme.spacing.md,
   },
+  secondaryButton: {
+    minHeight: 48,
+    marginTop: theme.spacing.lg,
+    borderRadius: theme.borderRadius.full,
+    borderWidth: 1,
+    borderColor: theme.colors.secondary[200],
+    backgroundColor: theme.colors.secondary[50],
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: theme.spacing.lg,
+  },
   buttonText: {
     color: '#FFFFFF',
     fontSize: theme.typography.sizes.md,
     fontWeight: '600',
+  },
+  secondaryButtonText: {
+    color: theme.colors.secondary.dark,
+    fontSize: theme.typography.sizes.sm,
+    fontWeight: '700',
   },
   forgotText: {
     color: theme.colors.primary.main,

@@ -1,25 +1,32 @@
 # NEXT_STEPS
 
-## Highest priority
+## Right now
 
-1. Hook saved recipe actions to Supabase
-   - `saved_recipes` should update when pin/star icons are tapped in detail screen
-   - Keep local UI state in sync with the database
-   - Implement save/pin toggle in `app/recipes/[id].tsx`
+1. Finish real-device image flow validation
+   - Confirm edit without changing image keeps the existing image
+   - Confirm `Fjern` + save actually removes the image from the recipe
+   - Confirm replace-image flow removes the old Storage file as expected
+   - Confirm recipe delete also cleans up any linked Storage image
 
-2. Build the recipe creation screen
-   - Replace `app/recipes/create.tsx` placeholder with a real form
-   - Use `lib/schemas/recipe.schema.ts` for validation
-   - Insert new recipes and related ingredients/steps/tags into Supabase
+2. Keep auth-protected flow polish moving
+   - Sanity-check any remaining real-account-only actions when signed out or in local admin mode
+   - Keep local admin create/edit usable for development without pretending it is the same as a real account
+   - Preserve redirect-back behavior when auth sends the user to `/login`
 
-## Next improvements
+3. Do a focused Danish/UI cleanup pass
+   - Sweep remaining mojibake/encoded strings in recipe create/edit files and any older screens still showing them in source
+   - Keep all visible UI in Danish
+   - Preserve the current white/gray/emerald visual direction
 
-- Add auth-protected route handling for recipe creation and editing
-- Add user profile screen based on `profiles` table
-- Add recipe image upload support
-- Improve empty state UX and list loading animations
+## After that
 
-## Maintenance notes
+- Review tab spacing, cards, and top-of-screen layout on a real device with more data
+- Expand profile/account only after recipe and image flows feel solid
+- Consider whether local admin should get any extra read-only hints once the production image flow is fully validated
 
-- Keep `types/database.types.ts` in sync with Supabase schema; regenerate after schema changes
-- Keep `PROJECT_STATUS.md` and `SESSION_NOTES.md` updated after major changes
+## Notes
+
+- Real signed-in image upload is confirmed working on phone as of the latest session
+- Emulator gallery flow is not trustworthy on some Android setups because opening Galleri/Fotos can drop the Expo dev connection
+- Local admin therefore has a manual image-link fallback for development testing
+- Update `PROJECT_STATUS.md` and `SESSION_NOTES.md` after meaningful progress

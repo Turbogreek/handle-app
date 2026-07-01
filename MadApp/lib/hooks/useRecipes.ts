@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { supabase } from '../supabase';
-import { useAuth } from './useAuth';
-import type { PostgrestError } from '@supabase/supabase-js';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { supabase } from "../supabase";
+import { useAuth } from "./useAuth";
+import type { PostgrestError } from "@supabase/supabase-js";
 import type {
   Recipe,
   Ingredient,
@@ -9,13 +9,17 @@ import type {
   RecipeTag,
   SavedRecipe,
   RecipeWithDetails,
-} from '../../types';
+} from "../../types";
+import { listLocalAdminRecipes, getLocalAdminRecipe } from "../localAdminRecipes";
+import { subscribeToRecipeSync } from "../recipesSync";
 
 type UseRecipesOptions = {
   search?: string;
   tag?: string;
   onlyMine?: boolean;
   onlySaved?: boolean;
+  savedFilter?: "all" | "mine" | "saved" | "pinned" | "starred";
+  sortBy?: "newest" | "oldest" | "name_az" | "shortest_prep";
 };
 
 export function useRecipes(options?: UseRecipesOptions) {
@@ -31,6 +35,70 @@ export function useRecipes(options?: UseRecipesOptions) {
     setError(null);
 
     try {
+      if (user?.id === "admin") {
+        const localRecipes = await listLocalAdminRecipes();
+        const activeSavedFilter =
+          options?.savedFilter ??
+          (options?.onlyMine ? "mine" : options?.onlySaved ? "saved" : "all");
+
+        const filteredRecipes = localRecipes
+          .filter((recipe) => {
+            const matchesSearch = options?.search
+              ? recipe.title.toLowerCase().includes(options.search.toLowerCase())
+              : true;
+            const matchesTag = options?.tag
+              ? recipe.tags.some(
+                  (tagItem) => tagItem.tag.toLowerCase() === options.tag?.toLowerCase(),
+                )
+              : true;
+
+            if (!matchesSearch || !matchesTag) {
+              return false;
+            }
+
+            if (activeSavedFilter === "mine") {
+              return recipe.user_id === "admin";
+            }
+
+            if (activeSavedFilter === "saved") {
+              return !!recipe.saved;
+            }
+
+            if (activeSavedFilter === "pinned") {
+              return !!recipe.saved?.is_pinned;
+            }
+
+            if (activeSavedFilter === "starred") {
+              return !!recipe.saved?.is_starred;
+            }
+
+            return true;
+          })
+          .sort((left, right) => {
+            if (options?.sortBy === "oldest") {
+              return left.created_at.localeCompare(right.created_at);
+            }
+
+            if (options?.sortBy === "name_az") {
+              return left.title.localeCompare(right.title, "da");
+            }
+
+            if (options?.sortBy === "shortest_prep") {
+              const leftPrep = left.prep_time_min ?? Number.MAX_SAFE_INTEGER;
+              const rightPrep = right.prep_time_min ?? Number.MAX_SAFE_INTEGER;
+              return leftPrep - rightPrep;
+            }
+
+            return right.created_at.localeCompare(left.created_at);
+          });
+
+        if (isMounted.current) {
+          setRecipes(filteredRecipes);
+          setLoading(false);
+        }
+        return;
+      }
+
       // If onlyMine/onlySaved require a logged-in user, but none available, return empty
       const userId = user?.id ?? null;
 
@@ -46,16 +114,30 @@ export function useRecipes(options?: UseRecipesOptions) {
         return;
       }
 
-      // If onlySaved or tag filters are present, collect recipe IDs to filter by
+      const activeSavedFilter =
+        options?.savedFilter ??
+        (options?.onlyMine ? "mine" : options?.onlySaved ? "saved" : "all");
+
+      // If saved-related filters or tag filters are present, collect recipe IDs to filter by
       let recipeIdFilter: string[] | undefined;
 
-      if (options?.onlySaved && userId) {
+      if (
+        (activeSavedFilter === "saved" ||
+          activeSavedFilter === "pinned" ||
+          activeSavedFilter === "starred") &&
+        userId
+      ) {
         const { data: savedRows, error: savedErr } = await supabase
-          .from('saved_recipes')
-          .select('recipe_id')
-          .eq('user_id', userId);
+          .from("saved_recipes")
+          .select("recipe_id, is_pinned, is_starred")
+          .eq("user_id", userId);
         if (savedErr) throw savedErr;
-        recipeIdFilter = (savedRows ?? []).map((r: any) => r.recipe_id) as string[];
+        const filteredRows = (savedRows ?? []).filter((row: any) => {
+          if (activeSavedFilter === "pinned") return !!row.is_pinned;
+          if (activeSavedFilter === "starred") return !!row.is_starred;
+          return true;
+        });
+        recipeIdFilter = filteredRows.map((r: any) => r.recipe_id) as string[];
         if (recipeIdFilter.length === 0) {
           setRecipes([]);
           setLoading(false);
@@ -65,9 +147,9 @@ export function useRecipes(options?: UseRecipesOptions) {
 
       if (options?.tag) {
         const { data: tagRows, error: tagErr } = await supabase
-          .from('recipe_tags')
-          .select('recipe_id')
-          .ilike('tag', options.tag);
+          .from("recipe_tags")
+          .select("recipe_id")
+          .ilike("tag", options.tag);
         if (tagErr) throw tagErr;
         const tagIds = (tagRows ?? []).map((r: any) => r.recipe_id) as string[];
         if (tagIds.length === 0) {
@@ -87,23 +169,30 @@ export function useRecipes(options?: UseRecipesOptions) {
 
       // Build recipes query
       let q = supabase
-        .from('recipes')
-        .select('*, ingredients(*), steps(*), recipe_tags(*)') as any;
+        .from("recipes")
+        .select("*, ingredients(*), steps(*), recipe_tags(*)") as any;
 
       if (options?.search) {
-        q = q.ilike('title', `%${options.search}%`);
+        q = q.ilike("title", `%${options.search}%`);
       }
 
-      if (options?.onlyMine && userId) {
-        q = q.eq('user_id', userId);
+      if (activeSavedFilter === "mine" && userId) {
+        q = q.eq("user_id", userId);
       }
 
       if (recipeIdFilter) {
-        q = q.in('id', recipeIdFilter);
+        q = q.in("id", recipeIdFilter);
       }
 
-      // order newest first
-      q = q.order('created_at', { ascending: false });
+      if (options?.sortBy === "oldest") {
+        q = q.order("created_at", { ascending: true });
+      } else if (options?.sortBy === "name_az") {
+        q = q.order("title", { ascending: true });
+      } else if (options?.sortBy === "shortest_prep") {
+        q = q.order("prep_time_min", { ascending: true, nullsFirst: false });
+      } else {
+        q = q.order("created_at", { ascending: false });
+      }
 
       const { data: recipeRows, error: recipesErr } = await q;
       if (recipesErr) throw recipesErr;
@@ -112,42 +201,52 @@ export function useRecipes(options?: UseRecipesOptions) {
       const savedMap: Record<string, SavedRecipe> = {};
       if (userId) {
         const { data: savedFull, error: savedFullErr } = await supabase
-          .from('saved_recipes')
-          .select('*')
-          .eq('user_id', userId);
+          .from("saved_recipes")
+          .select("*")
+          .eq("user_id", userId);
         if (savedFullErr) throw savedFullErr;
         (savedFull ?? []).forEach((s: any) => {
           savedMap[s.recipe_id] = s as SavedRecipe;
         });
       }
 
-      const transformed: RecipeWithDetails[] = (recipeRows ?? []).map((r: any) => {
-        const base: Recipe = {
-          id: r.id,
-          user_id: r.user_id,
-          title: r.title,
-          description: r.description ?? null,
-          image_url: r.image_url ?? null,
-          prep_time_min: r.prep_time_min ?? null,
-          servings: r.servings ?? null,
-          is_public: r.is_public,
-          is_standard: r.is_standard,
-          created_at: r.created_at,
-          updated_at: r.updated_at,
-        };
+      const transformed: RecipeWithDetails[] = (recipeRows ?? [])
+        .map((r: any) => {
+          const base: Recipe = {
+            id: r.id,
+            user_id: r.user_id,
+            title: r.title,
+            description: r.description ?? null,
+            image_url: r.image_url ?? null,
+            prep_time_min: r.prep_time_min ?? null,
+            servings: r.servings ?? null,
+            is_public: r.is_public,
+            is_standard: r.is_standard,
+            created_at: r.created_at,
+            updated_at: r.updated_at,
+          };
 
-        const ingredients = (r.ingredients ?? []) as Ingredient[];
-        const steps = ((r.steps ?? []) as Step[]).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-        const tags = (r.recipe_tags ?? []) as RecipeTag[];
+          const ingredients = (r.ingredients ?? []) as Ingredient[];
+          const steps = ((r.steps ?? []) as Step[]).sort(
+            (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
+          );
+          const tags = (r.recipe_tags ?? []) as RecipeTag[];
 
-        return {
-          ...base,
-          ingredients,
-          steps,
-          tags,
-          saved: savedMap[r.id],
-        };
-      });
+          return {
+            ...base,
+            ingredients,
+            steps,
+            tags,
+            saved: savedMap[r.id],
+          };
+        })
+        .filter((recipe: RecipeWithDetails) => {
+          if (activeSavedFilter === "saved") return !!recipe.saved;
+          if (activeSavedFilter === "pinned") return !!recipe.saved?.is_pinned;
+          if (activeSavedFilter === "starred")
+            return !!recipe.saved?.is_starred;
+          return true;
+        });
 
       if (isMounted.current) setRecipes(transformed);
     } catch (err: any) {
@@ -155,7 +254,15 @@ export function useRecipes(options?: UseRecipesOptions) {
     } finally {
       if (isMounted.current) setLoading(false);
     }
-  }, [options?.search, options?.tag, options?.onlyMine, options?.onlySaved, user?.id]);
+  }, [
+    options?.search,
+    options?.tag,
+    options?.onlyMine,
+    options?.onlySaved,
+    options?.savedFilter,
+    options?.sortBy,
+    user?.id,
+  ]);
 
   useEffect(() => {
     isMounted.current = true;
@@ -165,6 +272,16 @@ export function useRecipes(options?: UseRecipesOptions) {
       isMounted.current = false;
     };
   }, [fetchRecipes, authLoading]);
+
+  useEffect(() => {
+    if (authLoading) {
+      return;
+    }
+
+    return subscribeToRecipeSync(() => {
+      fetchRecipes();
+    });
+  }, [authLoading, fetchRecipes]);
 
   return {
     recipes,
@@ -188,26 +305,41 @@ export function useRecipe(id: string) {
     setError(null);
 
     try {
+      if (user?.id === "admin") {
+        const localRecipe = await getLocalAdminRecipe(id);
+        if (!localRecipe) {
+          throw new Error("Recipe not found.");
+        }
+
+        if (isMounted.current) {
+          setRecipe(localRecipe);
+          setLoading(false);
+        }
+        return;
+      }
+
       const { data: rows, error: recipeErr } = await supabase
-        .from('recipes')
-        .select('*, ingredients(*), steps(*), recipe_tags(*)')
-        .eq('id', id)
+        .from("recipes")
+        .select("*, ingredients(*), steps(*), recipe_tags(*)")
+        .eq("id", id)
         .single();
       if (recipeErr) throw recipeErr;
 
       const r: any = rows;
 
       const ingredients = (r.ingredients ?? []) as Ingredient[];
-      const steps = ((r.steps ?? []) as Step[]).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+      const steps = ((r.steps ?? []) as Step[]).sort(
+        (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
+      );
       const tags = (r.recipe_tags ?? []) as RecipeTag[];
 
       let saved: SavedRecipe | undefined = undefined;
       if (user?.id) {
         const { data: savedRows, error: savedErr } = await supabase
-          .from('saved_recipes')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('recipe_id', id)
+          .from("saved_recipes")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("recipe_id", id)
           .maybeSingle();
         if (savedErr) throw savedErr;
         saved = savedRows ?? undefined;
@@ -247,6 +379,16 @@ export function useRecipe(id: string) {
     };
   }, [fetchRecipe, authLoading]);
 
+  useEffect(() => {
+    if (authLoading || !id) {
+      return;
+    }
+
+    return subscribeToRecipeSync(() => {
+      fetchRecipe();
+    });
+  }, [authLoading, fetchRecipe, id]);
+
   return {
     recipe,
     loading: loading || authLoading,
@@ -256,5 +398,5 @@ export function useRecipe(id: string) {
 }
 
 export function useMyRecipes() {
-  return useRecipes({ onlyMine: true });
+  return useRecipes({ savedFilter: "mine" });
 }
