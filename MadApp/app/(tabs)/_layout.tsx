@@ -59,6 +59,22 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="opdag"
+        options={{
+          title: "Opdag",
+          tabBarIcon: ({ color, focused }) => (
+            <View style={styles.tabItem}>
+              <Ionicons
+                name={focused ? "compass" : "compass-outline"}
+                size={22}
+                color={color}
+              />
+              <TabLabel label="Opdag" focused={focused} />
+            </View>
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="community"
         options={{
           tabBarButton: () => (

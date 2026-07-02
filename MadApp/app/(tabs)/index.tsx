@@ -21,7 +21,7 @@ import { useRecipes } from "../../lib/hooks/useRecipes";
 import { t } from "../../lib/i18n";
 import { useAuth } from "../../lib/hooks/useAuth";
 
-type SavedFilter = "all" | "mine" | "saved" | "pinned" | "starred";
+type SavedFilter = "all" | "mine" | "saved";
 type SortBy = "newest" | "oldest" | "name_az" | "shortest_prep";
 
 export default function OpskrifterScreen() {
@@ -30,12 +30,12 @@ export default function OpskrifterScreen() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [tag, setTag] = useState<string | undefined>(undefined);
-  const [savedFilter, setSavedFilter] = useState<SavedFilter>("all");
+  const [savedFilter, setSavedFilter] = useState<SavedFilter>("mine");
   const [sortBy, setSortBy] = useState<SortBy>("newest");
   const [sortOpen, setSortOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
-  const { recipes, loading, refetch } = useRecipes({
+  const { recipes, loading, error, refetch } = useRecipes({
     search,
     tag,
     savedFilter,
@@ -67,8 +67,6 @@ export default function OpskrifterScreen() {
     { key: "all", label: t("recipes.scopes.all") },
     { key: "mine", label: t("recipes.scopes.mine") },
     { key: "saved", label: t("recipes.scopes.saved") },
-    { key: "pinned", label: t("recipes.scopes.pinned") },
-    { key: "starred", label: t("recipes.scopes.starred") },
   ];
 
   const filterChips = allFilterChips.filter((chip) => {
@@ -87,9 +85,7 @@ export default function OpskrifterScreen() {
   ];
 
   const emptyMessage =
-    savedFilter === "saved" ||
-    savedFilter === "pinned" ||
-    savedFilter === "starred"
+    savedFilter === "saved"
       ? t("common.no_saved_recipes")
       : search || tag
         ? t("common.no_results_for_search")
@@ -97,19 +93,197 @@ export default function OpskrifterScreen() {
 
   useEffect(() => {
     if (
-      (savedFilter === "saved" ||
-        savedFilter === "pinned" ||
-        savedFilter === "starred") &&
-      !isSupabaseUser
+      savedFilter === "saved" && !isSupabaseUser
     ) {
       setSavedFilter("all");
     }
   }, [isSupabaseUser, savedFilter]);
 
-  const listData = loading ? [] : recipes;
+  const isInitialLoading = loading && recipes.length === 0;
+  const listData = recipes;
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
+      <View style={styles.headerContent}>
+        <View style={styles.topBar}>
+          <View style={styles.brandRow}>
+            <View style={styles.brandBadge}>
+              <Ionicons
+                name="restaurant-outline"
+                size={20}
+                color={theme.colors.secondary.dark}
+              />
+            </View>
+            <View style={styles.brandTextWrap}>
+              <Text style={styles.brandTitle}>{t("recipes.header.title")}</Text>
+              <Text style={styles.brandSubtitle}>
+                {t("recipes.header.subtitle")}
+              </Text>
+            </View>
+          </View>
+
+          <TouchableOpacity
+            style={styles.profileIconButton}
+            activeOpacity={0.85}
+            onPress={() => setAccountOpen(true)}
+          >
+            <View style={styles.profileIconWrap}>
+              <Ionicons
+                name="person-circle-outline"
+                size={22}
+                color={theme.colors.neutral[700]}
+              />
+              {isAdmin ? <View style={styles.profileBadge} /> : null}
+            </View>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.searchShell}>
+          <Ionicons
+            name="search"
+            size={18}
+            color={theme.colors.neutral[400]}
+            style={styles.searchLeadingIcon}
+          />
+          <TextInput
+            placeholder={t("recipes.header.searchPlaceholder")}
+            placeholderTextColor={theme.colors.neutral[400]}
+            style={styles.searchInput}
+            value={searchInput}
+            onChangeText={(value) => {
+              setSearchInput(value);
+              debouncedSetSearch(value);
+            }}
+          />
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.filterRail}
+          contentContainerStyle={styles.filterScroll}
+        >
+          {filterChips.map((chip) => {
+            const active = savedFilter === chip.key;
+            return (
+              <TouchableOpacity
+                key={chip.key}
+                style={[
+                  styles.filterChip,
+                  active ? styles.filterChipActive : null,
+                ]}
+                onPress={() => setSavedFilter(chip.key)}
+                activeOpacity={0.85}
+              >
+                <Text
+                  style={[
+                    styles.filterChipText,
+                    active ? styles.filterChipTextActive : null,
+                  ]}
+                >
+                  {chip.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+
+          <TouchableOpacity
+            style={styles.sortButton}
+            onPress={() => setSortOpen(true)}
+            activeOpacity={0.85}
+          >
+            <MaterialIcons
+              name="sort"
+              size={18}
+              color={theme.colors.neutral[700]}
+            />
+          </TouchableOpacity>
+        </ScrollView>
+
+        {isAdmin ? (
+          <View style={styles.adminNotice}>
+            <Ionicons
+              name="information-circle-outline"
+              size={16}
+              color={theme.colors.secondary.dark}
+            />
+            <Text style={styles.adminNoticeText}>
+              {t("recipes.admin.notice")}
+            </Text>
+          </View>
+        ) : null}
+
+        {tags.length > 0 ? (
+          <View style={styles.tagSection}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.tagScroll}
+            >
+              <TouchableOpacity
+                style={[
+                  styles.tagButton,
+                  !tag ? styles.tagButtonActive : null,
+                ]}
+                onPress={() => setTag(undefined)}
+                activeOpacity={0.85}
+              >
+                <Text
+                  style={[
+                    styles.tagText,
+                    !tag ? styles.tagTextActive : null,
+                  ]}
+                >
+                  {t("recipes.allTags")}
+                </Text>
+              </TouchableOpacity>
+              {tags.map((item) => (
+                <TouchableOpacity
+                  key={item}
+                  style={[
+                    styles.tagButton,
+                    tag === item ? styles.tagButtonActive : null,
+                  ]}
+                  onPress={() => setTag(item === tag ? undefined : item)}
+                  activeOpacity={0.85}
+                >
+                  <Text
+                    style={[
+                      styles.tagText,
+                      tag === item ? styles.tagTextActive : null,
+                    ]}
+                  >
+                    {item}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        ) : null}
+
+        {error ? (
+          <View style={styles.errorBanner}>
+            <View style={styles.errorMessageRow}>
+              <Ionicons
+                name="alert-circle-outline"
+                size={18}
+                color={theme.colors.semantic.error.dark}
+              />
+              <Text style={styles.errorBannerText}>
+                {t("common.recipes_load_error")}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.errorRetryButton}
+              onPress={refetch}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.errorRetryText}>{t("common.retry")}</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+      </View>
+
       <FlashList
         data={listData}
         style={styles.list}
@@ -118,6 +292,7 @@ export default function OpskrifterScreen() {
           <RecipeCard
             recipe={item}
             onPress={() => router.push(`/recipes/${item.id}`)}
+            showLibraryActions={false}
           />
         )}
         contentContainerStyle={[
@@ -127,168 +302,8 @@ export default function OpskrifterScreen() {
         refreshControl={
           <RefreshControl refreshing={loading} onRefresh={onRefresh} />
         }
-        ListHeaderComponent={
-          <View style={styles.headerContent}>
-            <View style={styles.topBar}>
-              <View style={styles.brandRow}>
-                <View style={styles.brandBadge}>
-                  <Ionicons
-                    name="restaurant-outline"
-                    size={20}
-                    color={theme.colors.secondary.dark}
-                  />
-                </View>
-                <View style={styles.brandTextWrap}>
-                  <Text style={styles.brandTitle}>Opskrifter</Text>
-                  <Text style={styles.brandSubtitle}>
-                    Find, gem og byg dine favoritter
-                  </Text>
-                </View>
-              </View>
-
-              <TouchableOpacity
-                style={styles.profileIconButton}
-                activeOpacity={0.85}
-                onPress={() => setAccountOpen(true)}
-              >
-                <View style={styles.profileIconWrap}>
-                  <Ionicons
-                    name="person-circle-outline"
-                    size={22}
-                    color={theme.colors.neutral[700]}
-                  />
-                  {isAdmin ? <View style={styles.profileBadge} /> : null}
-                </View>
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.searchShell}>
-              <Ionicons
-                name="search"
-                size={18}
-                color={theme.colors.neutral[400]}
-                style={styles.searchLeadingIcon}
-              />
-              <TextInput
-                placeholder="Søg efter opskrifter"
-                placeholderTextColor={theme.colors.neutral[400]}
-                style={styles.searchInput}
-                value={searchInput}
-                onChangeText={(value) => {
-                  setSearchInput(value);
-                  debouncedSetSearch(value);
-                }}
-              />
-            </View>
-
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.filterRail}
-              contentContainerStyle={styles.filterScroll}
-            >
-              {filterChips.map((chip) => {
-                const active = savedFilter === chip.key;
-                return (
-                  <TouchableOpacity
-                    key={chip.key}
-                    style={[
-                      styles.filterChip,
-                      active ? styles.filterChipActive : null,
-                    ]}
-                    onPress={() => setSavedFilter(chip.key)}
-                    activeOpacity={0.85}
-                  >
-                    <Text
-                      style={[
-                        styles.filterChipText,
-                        active ? styles.filterChipTextActive : null,
-                      ]}
-                    >
-                      {chip.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-
-              <TouchableOpacity
-                style={styles.sortButton}
-                onPress={() => setSortOpen(true)}
-                activeOpacity={0.85}
-              >
-                <MaterialIcons
-                  name="sort"
-                  size={18}
-                  color={theme.colors.neutral[700]}
-                />
-              </TouchableOpacity>
-            </ScrollView>
-
-            {isAdmin ? (
-              <View style={styles.adminNotice}>
-                <Ionicons
-                  name="information-circle-outline"
-                  size={16}
-                  color={theme.colors.secondary.dark}
-                />
-                <Text style={styles.adminNoticeText}>
-                  Admin-test kan oprette og redigere lokalt. Gemte, pinnede og
-                  stjernede opskrifter kræver en rigtig konto.
-                </Text>
-              </View>
-            ) : null}
-
-            {tags.length > 0 ? (
-              <View style={styles.tagSection}>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.tagScroll}
-                >
-                  <TouchableOpacity
-                    style={[
-                      styles.tagButton,
-                      !tag ? styles.tagButtonActive : null,
-                    ]}
-                    onPress={() => setTag(undefined)}
-                    activeOpacity={0.85}
-                  >
-                    <Text
-                      style={[
-                        styles.tagText,
-                        !tag ? styles.tagTextActive : null,
-                      ]}
-                    >
-                      {t("recipes.allTags")}
-                    </Text>
-                  </TouchableOpacity>
-                  {tags.map((item) => (
-                    <TouchableOpacity
-                      key={item}
-                      style={[
-                        styles.tagButton,
-                        tag === item ? styles.tagButtonActive : null,
-                      ]}
-                      onPress={() => setTag(item === tag ? undefined : item)}
-                      activeOpacity={0.85}
-                    >
-                      <Text
-                        style={[
-                          styles.tagText,
-                          tag === item ? styles.tagTextActive : null,
-                        ]}
-                      >
-                        {item}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
-            ) : null}
-          </View>
-        }
         ListEmptyComponent={
-          loading ? (
+          isInitialLoading ? (
             <View style={styles.loadingContainer}>
               {[1, 2, 3].map((item) => (
                 <View key={item} style={styles.skeletonCard} />
@@ -306,8 +321,7 @@ export default function OpskrifterScreen() {
                 </View>
                 <Text style={styles.emptyTitle}>{emptyMessage}</Text>
                 <Text style={styles.emptyBody}>
-                  Opret din første opskrift, eller brug filtrene til at finde
-                  dine gemte favoritter.
+                  {t("recipes.empty.body")}
                 </Text>
                 <TouchableOpacity
                   style={styles.primaryButton}
@@ -391,12 +405,12 @@ export default function OpskrifterScreen() {
           <Pressable style={styles.sortSheet} onPress={() => undefined}>
             <View style={styles.sheetHandle} />
             <Text style={styles.sortTitle}>
-              {isAdmin ? "Admin-test" : "Konto"}
+              {isAdmin ? t("recipes.admin.title") : t("recipes.admin.accountTitle")}
             </Text>
             <Text style={styles.accountBody}>
               {isAdmin
-                ? "Du er i lokalt testflow på denne enhed. Opskrifter gemmes lokalt, mens favoritter og cloud-funktioner kræver en rigtig konto."
-                : "Du er logget ind med en rigtig konto og kan bruge gemte opskrifter, favoritter og skybilleder."}
+                ? t("recipes.admin.localBody")
+                : t("recipes.admin.realBody")}
             </Text>
 
             {isSupabaseUser ? (
@@ -408,7 +422,9 @@ export default function OpskrifterScreen() {
                 }}
                 activeOpacity={0.85}
               >
-                <Text style={styles.accountPrimaryButtonText}>Se profil</Text>
+                <Text style={styles.accountPrimaryButtonText}>
+                  {t("recipes.admin.profile")}
+                </Text>
               </TouchableOpacity>
             ) : null}
 
@@ -423,7 +439,7 @@ export default function OpskrifterScreen() {
                 activeOpacity={0.85}
               >
                 <Text style={styles.accountPrimaryButtonText}>
-                  Skift til rigtig konto
+                  {t("recipes.admin.switchAccount")}
                 </Text>
               </TouchableOpacity>
             ) : null}
@@ -437,7 +453,7 @@ export default function OpskrifterScreen() {
               }}
               activeOpacity={0.85}
             >
-              <Text style={styles.sortItemText}>Log ud</Text>
+              <Text style={styles.sortItemText}>{t("recipes.admin.logout")}</Text>
               <Ionicons
                 name="log-out-outline"
                 size={18}
@@ -466,6 +482,7 @@ const styles = StyleSheet.create({
   },
   headerContent: {
     paddingHorizontal: theme.spacing.md,
+    backgroundColor: theme.colors.neutral[50],
   },
   topBar: {
     flexDirection: "row",
@@ -631,6 +648,44 @@ const styles = StyleSheet.create({
   },
   tagTextActive: {
     color: theme.colors.secondary.dark,
+  },
+  errorBanner: {
+    marginBottom: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.lg,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: theme.colors.semantic.error.light,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing.sm,
+  },
+  errorMessageRow: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing.sm,
+  },
+  errorBannerText: {
+    flex: 1,
+    color: theme.colors.neutral[700],
+    fontSize: theme.typography.sizes.sm,
+    fontWeight: "600",
+  },
+  errorRetryButton: {
+    minHeight: 34,
+    borderRadius: theme.borderRadius.full,
+    backgroundColor: theme.colors.secondary[100],
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: theme.spacing.md,
+  },
+  errorRetryText: {
+    color: theme.colors.secondary.dark,
+    fontSize: theme.typography.sizes.sm,
+    fontWeight: "800",
   },
   list: {
     flex: 1,

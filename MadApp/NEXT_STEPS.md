@@ -1,32 +1,52 @@
-# NEXT_STEPS
+# Next Steps
 
-## Right now
+## Immediate Priority
 
-1. Finish real-device image flow validation
-   - Confirm edit without changing image keeps the existing image
-   - Confirm `Fjern` + save actually removes the image from the recipe
-   - Confirm replace-image flow removes the old Storage file as expected
-   - Confirm recipe delete also cleans up any linked Storage image
+Finish the real-device Opdag smoke test.
 
-2. Keep auth-protected flow polish moving
-   - Sanity-check any remaining real-account-only actions when signed out or in local admin mode
-   - Keep local admin create/edit usable for development without pretending it is the same as a real account
-   - Preserve redirect-back behavior when auth sends the user to `/login`
+Current target: Oliver's public recipe `agurk`.
 
-3. Do a focused Danish/UI cleanup pass
-   - Sweep remaining mojibake/encoded strings in recipe create/edit files and any older screens still showing them in source
-   - Keep all visible UI in Danish
-   - Preserve the current white/gray/emerald visual direction
+Confirmed:
 
-## After that
+- `test@example.com` can like `agurk` without bookmarking it.
+- Supabase shows `is_saved = false`, `is_starred = true`, `like_count = 1`.
+- Like alone does not add `agurk` to `Opskrifter`.
+- User confirmed bookmark + like removal makes `agurk` disappear from `Opskrifter`.
+- Supabase confirms clean final state for `agurk`: `like_count = 0` and no
+  saved/liked row for `test@example.com`.
 
-- Review tab spacing, cards, and top-of-screen layout on a real device with more data
-- Expand profile/account only after recipe and image flows feel solid
-- Consider whether local admin should get any extra read-only hints once the production image flow is fully validated
+Remaining:
 
-## Notes
+1. Confirm `agurk` remains visible in `Opdag`.
+2. Test search, tag filter, and sorting if not already done.
+3. Confirm `Opskrifter` has no pin or like filters/actions.
+4. Scroll `Opskrifter` and `Opdag`; confirm headers stay visible and cards do not overlap.
 
-- Real signed-in image upload is confirmed working on phone as of the latest session
-- Emulator gallery flow is not trustworthy on some Android setups because opening Galleri/Fotos can drop the Expo dev connection
-- Local admin therefore has a manual image-link fallback for development testing
-- Update `PROJECT_STATUS.md` and `SESSION_NOTES.md` after meaningful progress
+## If Something Fails
+
+Read only the relevant files first:
+
+- `app/(tabs)/index.tsx`
+- `app/(tabs)/opdag.tsx`
+- `components/recipes/RecipeCard.tsx`
+- `lib/hooks/useRecipes.ts`
+- `lib/hooks/useSavedRecipe.ts`
+- `lib/hooks/useRecipeMutations.ts`
+- `supabase/migrations/20260702103500_public_recipe_marketplace.sql`
+- `supabase/migrations/20260702085056_decouple_saved_recipe_bookmarks.sql`
+
+## After Opdag Passes
+
+1. Update `PROJECT_STATUS.md`, `SESSION_NOTES.md`, `NEXT_STEPS.md`, and `PHASE3_SMOKE_TEST.md`.
+2. Continue roadmap Phase 3 polish.
+3. Then choose the next product track:
+   - standard recipes and personal recipe book,
+   - community polish,
+   - pantry/lager,
+   - prices/offers.
+
+## Always Verify
+
+- Run `npm exec tsc -- --noEmit` after code changes.
+- Use Supabase MCP for DB/RLS/Storage verification.
+- Keep visible UI Danish.

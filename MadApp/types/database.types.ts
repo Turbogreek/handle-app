@@ -46,6 +46,7 @@ export type Database = {
           servings: number | null;
           is_public: boolean;
           is_standard: boolean;
+          like_count: number;
           created_at: string;
           updated_at: string;
         };
@@ -59,6 +60,7 @@ export type Database = {
           servings?: number | null;
           is_public?: boolean;
           is_standard?: boolean;
+          like_count?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -72,6 +74,7 @@ export type Database = {
           servings?: number | null;
           is_public?: boolean;
           is_standard?: boolean;
+          like_count?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -146,6 +149,7 @@ export type Database = {
         Row: {
           user_id: string;
           recipe_id: string;
+          is_saved: boolean;
           is_pinned: boolean;
           is_starred: boolean;
           saved_at: string;
@@ -153,6 +157,7 @@ export type Database = {
         Insert: {
           user_id: string;
           recipe_id: string;
+          is_saved?: boolean;
           is_pinned?: boolean;
           is_starred?: boolean;
           saved_at?: string;
@@ -160,6 +165,7 @@ export type Database = {
         Update: {
           user_id?: string;
           recipe_id?: string;
+          is_saved?: boolean;
           is_pinned?: boolean;
           is_starred?: boolean;
           saved_at?: string;

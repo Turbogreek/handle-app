@@ -43,12 +43,27 @@
     "prices": "Priser"
   },
   "recipes": {
+    "header": {
+      "title": "Opskrifter",
+      "subtitle": "Find, gem og byg dine favoritter",
+      "searchPlaceholder": "S\u00f8g efter opskrifter"
+    },
+    "admin": {
+      "notice": "Admin-test kan oprette og redigere lokalt. Gemte opskrifter kr\u00e6ver en rigtig konto.",
+      "title": "Admin-test",
+      "accountTitle": "Konto",
+      "localBody": "Du er i lokalt testflow p\u00e5 denne enhed. Opskrifter gemmes lokalt, mens favoritter og cloud-funktioner kr\u00e6ver en rigtig konto.",
+      "realBody": "Du er logget ind med en rigtig konto og kan bruge gemte opskrifter, favoritter og skybilleder.",
+      "profile": "Se profil",
+      "switchAccount": "Skift til rigtig konto",
+      "logout": "Log ud"
+    },
     "scopes": {
       "all": "Alle",
       "mine": "Mine",
       "saved": "Gemte",
       "pinned": "Pinnede",
-      "starred": "Stjernede"
+      "starred": "Likes"
     },
     "sort": {
       "title": "Sort\u00e9r",
@@ -59,10 +74,34 @@
     },
     "allTags": "Alle tags",
     "createFirst": "Opret din f\u00f8rste",
+    "card": {
+      "fallbackTag": "Opskrift",
+      "readyToSave": "Klar til at gemme",
+      "servings": "{{count}} portioner",
+      "unknownAuthor": "MadApp bruger",
+      "noPrepTime": "Ingen tid sat",
+      "adminSaveHint": "Gemning kr\u00e6ver rigtig konto"
+    },
     "empty": {
       "default": "Ingen opskrifter endnu",
       "saved": "Ingen gemte opskrifter endnu",
-      "search": "Ingen resultater for din s\u00f8gning"
+      "search": "Ingen resultater for din s\u00f8gning",
+      "body": "Opret din f\u00f8rste opskrift, eller brug filtrene til at finde dine gemte favoritter."
+    }
+  },
+  "discover": {
+    "title": "Opdag",
+    "subtitle": "Offentlige opskrifter fra andre brugere",
+    "searchPlaceholder": "S\u00f8g blandt f\u00e6llesskabets opskrifter",
+    "sort": {
+      "newest": "Nyeste",
+      "nameAz": "A-Z",
+      "shortestPrep": "Hurtigst"
+    },
+    "empty": {
+      "default": "Ingen offentlige opskrifter endnu",
+      "search": "Ingen offentlige opskrifter matcher",
+      "body": "N\u00e5r brugere deler opskrifter i Opdag, kan du finde dem her og gemme dine favoritter."
     }
   },
   "common": {
@@ -73,7 +112,9 @@
     "loading": "Indl\u00e6ser...",
     "retry": "Pr\u00f8v igen",
     "back": "Tilbage",
+    "recipes_load_error": "Kunne ikke hente opskrifter.",
     "no_saved_recipes": "Ingen gemte opskrifter endnu",
+    "no_liked_recipes": "Ingen likes endnu",
     "no_results_for_search": "Ingen resultater for din s\u00f8gning"
   }
 }

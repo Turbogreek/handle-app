@@ -49,6 +49,18 @@ export default function StepsEditor({ value, onChange }: Props) {
   };
 
   const removeStep = (index: number) => {
+    setOpenTimerIndex((current) => {
+      if (current == null) {
+        return null;
+      }
+
+      if (current === index) {
+        return null;
+      }
+
+      return current > index ? current - 1 : current;
+    });
+
     if (items.length === 1) {
       onChange([{ ...EMPTY_STEP }]);
       return;

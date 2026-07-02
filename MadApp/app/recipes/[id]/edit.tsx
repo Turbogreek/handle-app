@@ -64,6 +64,7 @@ export default function EditRecipeScreen() {
             uri: recipe.image_url,
           }
         : undefined,
+      is_public: recipe.is_public,
       prep_time_min: recipe.prep_time_min ?? undefined,
       servings: recipe.servings ?? 1,
       ingredients: recipe.ingredients.map((ingredient) => ({
@@ -149,18 +150,19 @@ export default function EditRecipeScreen() {
       <Stack.Screen
         options={{
           title: "Rediger opskrift",
-          headerRight: () => (
-            <TouchableOpacity
-              onPress={() => setDeleteConfirmOpen(true)}
-              disabled={isLoading}
-            >
-              <Ionicons
-                name="trash-outline"
-                size={20}
-                color={theme.colors.semantic.error.main}
-              />
-            </TouchableOpacity>
-          ),
+          headerRight: () =>
+            canEditRecipe ? (
+              <TouchableOpacity
+                onPress={() => setDeleteConfirmOpen(true)}
+                disabled={isLoading}
+              >
+                <Ionicons
+                  name="trash-outline"
+                  size={20}
+                  color={theme.colors.semantic.error.main}
+                />
+              </TouchableOpacity>
+            ) : null,
         }}
       />
       <View style={styles.container}>

@@ -10,6 +10,7 @@ export type Recipe = {
   servings: number | null;
   is_public: boolean;
   is_standard: boolean;
+  like_count: number;
   created_at: string;
   updated_at: string;
 };
@@ -40,6 +41,7 @@ export type RecipeTag = {
 export type SavedRecipe = {
   user_id: string;
   recipe_id: string;
+  is_saved: boolean;
   is_pinned: boolean;
   is_starred: boolean;
   saved_at: string;
@@ -50,4 +52,5 @@ export type RecipeWithDetails = Recipe & {
   steps: Step[];
   tags: RecipeTag[];
   saved?: SavedRecipe;
+  author_name?: string | null;
 };

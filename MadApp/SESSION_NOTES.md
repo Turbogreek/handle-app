@@ -1,54 +1,86 @@
-# SESSION_NOTES
+# Session Notes
 
-## Fast handoff
+## Read First
 
-- Read this file, `PROJECT_STATUS.md`, and `NEXT_STEPS.md` first
-- The app is already functional enough to continue implementing, not just planning
-- Current top focus is finishing real-device validation of image edit/remove/cleanup behavior
+- Start with `AGENTS.md`, then `PROJECT_STATUS.md`, `NEXT_STEPS.md`, and `ROADMAP.md`.
+- Do not load the whole repo unless the task requires it.
+- For Expo/React Native code changes, check Expo SDK 56 docs first.
+- Do not start Expo unless the user asks.
+- Run `npm exec tsc -- --noEmit` after code changes.
 
-## Latest confirmed facts
+## Latest Session Summary
 
-- Real signed-in user can upload a recipe image from phone successfully
-- Android emulator gallery flow is unreliable because opening Galleri/Fotos can drop the Expo dev session
-- Local admin therefore has a manual image-link fallback in the shared form for development testing
-- Auth redirect-back flow now works: protected routes can send users to login and then back to the intended screen
-- Edit screen now has:
-  - clearer image guidance for keep vs remove
-  - delete confirmation before destructive delete
+- Read-only Supabase check found Oliver's public recipe `agurk` ready for the
+  remaining Opdag smoke test.
+- User removed bookmark and liked `agurk`; Supabase confirms `is_saved = false`,
+  `is_starred = true`, and `recipes.like_count = 1`.
+- User confirms liked-only `agurk` does not appear in `Opskrifter`.
+- User confirms bookmark + like removal makes `agurk` disappear from `Opskrifter`.
+- Latest Supabase check confirms `agurk` is clean again: `like_count = 0` and
+  no saved/liked row for `test@example.com`.
+- Tightened `Opskrifter` membership so legacy `is_pinned` alone no longer pulls
+  public recipes into the recipe book.
+- Bookmark/like sync now uses silent background refetches, so button taps should
+  no longer make the whole list/detail page reload visually.
+- `Opskrifter` and `Opdag` now keep existing cards visible during refresh/search
+  loading instead of swapping to skeletons.
+- `Opskrifter` and `Opdag` now show a compact retry banner when recipe loading
+  fails instead of silently looking empty.
+- Cleaned the remaining visible mojibake in the recipe tabs; mojibake search
+  finds no matches in app/components/lib/locales source.
+- Moved the main visible `Opskrifter` and `Opdag` tab copy into `locales/da.json`
+  and `locales/en.json`.
+- Moved `RecipeCard` fallback copy into locale files and verified interpolation
+  with `2 portioner`.
+- TypeScript passed after the change.
 
-## What not to re-investigate first
+## Current Test Users
 
-- Supabase connection
-- missing `profiles` table
-- missing Storage bucket/policies
-- root auth bounce on `/recipes/...`
-- `can real user upload any image at all?` because that is already confirmed on phone
+- Real user: Oliver's account exists in Supabase.
+- Test user:
+  - email: `test@example.com`
+  - password: `test`
+  - profile name: `test`
 
-## What to verify next on device
+## Current Live Data Note
 
-1. Edit recipe with existing image and save without touching image
-2. Edit recipe, press `Fjern`, save, confirm image is gone
-3. Replace an existing image, then confirm old Storage object is cleaned up
-4. Delete a recipe with image, then confirm linked Storage image is cleaned up
+Latest read-only check found this marketplace state:
 
-## Current implementation shortcuts
+- 2 auth users.
+- 3 recipes.
+- 2 public recipes.
+- 1 saved/bookmarked row.
+- 1 liked row.
+- total `recipes.like_count = 1`.
 
-- Local admin is for development only
-- Local admin recipe CRUD is local-only
-- Local admin image-link input is a development fallback, not a production feature
-- Save/pin/star remains real-account-only by design
+Relevant current path: Oliver owns public recipe `agurk`; `test@example.com`
+has no saved/liked row for it after cleanup. One other saved/liked row still
+exists elsewhere in live data, so the database is not globally empty.
 
-## Useful files
+## Important Implementation Notes
 
-- `app/recipes/create.tsx`
-- `app/recipes/[id]/edit.tsx`
-- `components/recipes/RecipeForm.tsx`
-- `lib/hooks/useRecipeMutations.ts`
-- `lib/recipeImages.ts`
-- `app/_layout.tsx`
-- `app/(auth)/login.tsx`
+- `saved_recipes.is_saved` means bookmark.
+- `saved_recipes.is_starred` means heart/like.
+- `recipes.like_count` is maintained from starred rows by database trigger.
+- Pinning still exists in schema/hook but is intentionally not exposed in `Opskrifter`.
+- Liked-only public recipes must not appear in normal `Opskrifter`.
+- Public recipes can appear in `Opskrifter` only when bookmarked/saved.
+  `is_pinned` is not a recipe-book inclusion path anymore.
+- Local admin recipe CRUD is AsyncStorage-backed and local-only.
+- Local admin can use manual image URL fallback for development.
 
-## Quick commands
+## Tooling Notes
 
-- `npm run start`
-- `npm exec tsc -- --noEmit`
+- Normal typecheck command:
+
+```powershell
+npm exec tsc -- --noEmit
+```
+
+- If PATH is broken, use bundled Node:
+
+```powershell
+C:\Users\ot\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe .\node_modules\typescript\bin\tsc --noEmit
+```
+
+- Supabase CLI and `psql` may not be in PATH; use Supabase MCP when available.

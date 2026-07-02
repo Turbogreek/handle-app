@@ -1,71 +1,97 @@
-# PROJECT_STATUS
+# Project Status
 
-## Project
+## App
 
-MadApp is a Danish Expo Router + Supabase recipe app with:
+MadApp is a Danish Expo Router / React Native / TypeScript app backed by Supabase.
 
-- recipe list, detail, create, edit, and delete
-- real Supabase auth and persistence for signed-in users
-- local admin development flow with AsyncStorage-backed recipe CRUD
-- saved/pinned/starred recipes for real Supabase users only
-- image upload to Supabase Storage for real users
-- profile screen backed by the `profiles` table
-- custom bottom tabs: `Opskrifter`, center create, `Tilbud`
+The current product focus is a recipe book plus a first public recipe discovery flow.
 
-## Current truth
+## Current Product Shape
 
-- `npx tsc --noEmit` has been passing
-- `.env` points at the linked Supabase project
-- `recipe-images` Storage bucket exists with authenticated write policies
-- `profiles` table, RLS, and signup trigger exist in the linked project
-- real signed-in image upload is confirmed working on phone
-- local admin image testing works through manual image-link fallback when Android emulator gallery breaks Expo
-- auth redirects now preserve the originally requested protected route
-- edit screen now explains keep-vs-remove image behavior and asks for delete confirmation
+- `Opskrifter`: personal recipe book.
+  - Filters: `Alle`, `Mine`, `Gemte`.
+  - No pin or like filters/actions are shown in this tab.
+  - Other users' public recipes only appear here when bookmarked/saved.
+- `Opdag`: public recipes from other users.
+  - Search, tag filtering, sorting.
+  - Bookmark and heart/like are independent.
+  - Likes update `recipes.like_count`.
+- Center create tab: opens recipe creation.
+- `Tilbud`: placeholder / later price and offers area.
+- Profile screen exists for real Supabase users.
+- Local admin mode exists for local recipe CRUD only.
 
-## Important behavior
+## Confirmed Working
 
-- Real users:
-  - recipe CRUD persists to Supabase
-  - recipe images upload to Supabase Storage
-  - save/pin/star is available
-  - profile screen is available
+- Real Supabase auth and local admin mode.
+- Recipe list, detail, create, edit, delete.
+- Ingredients, steps, tags, ordering by `sort_order`.
+- Extra blank ingredient/step rows do not block save and are not persisted.
+- Pending tag text is included when saving directly.
+- Supabase image upload, remove, replace, and delete cleanup works after the Storage SELECT policy fix.
+- Auth redirect-back for protected routes.
+- Owner-only edit/delete UI.
+- Cross-user private read blocking verified with `test@example.com` / `test`.
+- Rollback-based live RLS smoke tests passed for private ownership, public reads, public saves, and cross-user blocking.
+- Static top sections for `Opskrifter` and `Opdag`; no FlashList sticky header workaround.
+- `Opskrifter` recipe-book inclusion uses owner, standard recipe, or `saved_recipes.is_saved`.
+  Legacy `is_pinned` alone no longer pulls public recipes into the recipe book.
+- Bookmark/like sync now refreshes lists/details in the background instead of blanking the page.
+- `Opskrifter` and `Opdag` keep existing cards visible during refresh; skeletons are only for first empty load.
+- `Opskrifter` and `Opdag` show a compact retry banner if recipe loading fails.
+- Visible mojibake found in the recipe tabs has been cleaned up.
+- Main visible `Opskrifter` and `Opdag` tab copy has been moved into locale files.
+- Main `RecipeCard` fallback copy now uses locale files.
+- TypeScript passes after the latest UI/product changes.
 
-- Local admin:
-  - recipe CRUD persists locally in AsyncStorage
-  - save/pin/star is not available
-  - profile is blocked
-  - image testing can use direct image links in create/edit
+## Supabase State
 
-## Key files
+Linked project: `Madapp` / `yqjcixdvfpdxerdusalj`.
 
-- `app/_layout.tsx` - root auth gating and login redirect preservation
-- `app/(auth)/login.tsx` - login + local admin entry
-- `app/(tabs)/index.tsx` - main recipes tab
-- `app/recipes/[id].tsx` - recipe detail
-- `app/recipes/create.tsx` - create flow
-- `app/recipes/[id]/edit.tsx` - edit flow + delete confirmation
-- `components/recipes/RecipeForm.tsx` - shared form, image handling, admin fallback
-- `lib/hooks/useRecipes.ts` - recipe reads
-- `lib/hooks/useRecipeMutations.ts` - create/update/delete
-- `lib/recipeImages.ts` - Storage upload/remove helpers
-- `lib/localAdminRecipes.ts` - local admin persistence
+Applied recipe/community migrations:
 
-## Confirmed done
+- `20260701090106_recipe_core_tables.sql`
+- `20260701090148_revoke_anon_recipe_core_grants.sql`
+- `20260701090528_tighten_authenticated_recipe_core_grants.sql`
+- `20260702085800_add_recipe_images_select_policy.sql`
+- `20260702103500_public_recipe_marketplace.sql`
+- `20260702085056_decouple_saved_recipe_bookmarks.sql`
 
-- recipe list/detail/create/edit flows
-- shared mutation refresh
-- local admin local persistence
-- root auth gating for recipe routes
-- dedicated profile screen
-- account sheet from recipe tab
-- safer Android image-picker fallback behavior
-- local admin manual image-link fallback
-- Danish-first visible UI direction
+Current data model notes:
 
-## Still open
+- `saved_recipes.is_saved` = bookmark / appears in `Gemte`.
+- `saved_recipes.is_starred` = heart/like for Opdag and drives `recipes.like_count`.
+- `saved_recipes.is_pinned` still exists in schema but is not exposed in `Opskrifter`.
+- One old pre-fix orphan object remains in `recipe-images`.
 
-- confirm unchanged-image edit on real device
-- confirm remove-image flow on real device
-- confirm old-image cleanup on replace/delete on real device
-- do one more concise sweep of remaining encoded Danish source strings
+## Still Needs Device Verification
+
+- `NEW_CHAT_PROMPT.md` is current and ready to paste into a fresh chat.
+- Final Opdag smoke test in the desired direction:
+  Oliver publishes, `test@example.com` discovers, likes, bookmarks, unlikes/unbookmarks.
+- Current live setup has Oliver's public recipe `agurk` ready for final Opdag checks.
+- Confirmed: like alone does not add Oliver's public recipe to `Opskrifter`;
+  Supabase shows `is_saved = false`, `is_starred = true`, `like_count = 1`.
+- Confirmed on device: bookmark controls `Gemte`, and removing bookmark + like
+  removes the public recipe from `Opskrifter`.
+- Supabase confirms the final cleaned `agurk` state: `like_count = 0` and no
+  saved/liked row for `test@example.com`.
+- Confirm `Opskrifter` has no pin/like filters or actions.
+- Confirm static headers on real device.
+- Optional: decide whether to clean the one old orphan Storage object.
+
+## Key Files
+
+- `app/(tabs)/index.tsx` - Opskrifter tab.
+- `app/(tabs)/opdag.tsx` - Opdag tab.
+- `app/(tabs)/_layout.tsx` - bottom tab navigation.
+- `app/recipes/[id].tsx` - recipe detail.
+- `app/recipes/create.tsx` - create flow.
+- `app/recipes/[id]/edit.tsx` - edit/delete flow.
+- `components/recipes/RecipeCard.tsx` - recipe cards.
+- `components/recipes/RecipeForm.tsx` - shared create/edit form.
+- `lib/hooks/useRecipes.ts` - recipe reads and filters.
+- `lib/hooks/useSavedRecipe.ts` - bookmark/like/pin saved row mutations.
+- `lib/hooks/useRecipeMutations.ts` - create/update/delete.
+- `lib/recipeImages.ts` - Storage upload/remove helpers.
+- `types/database.types.ts` - Supabase generated-ish types.

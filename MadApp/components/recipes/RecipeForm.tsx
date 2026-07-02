@@ -7,6 +7,7 @@ import {
   Image,
   Platform,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   TouchableOpacity,
@@ -43,6 +44,7 @@ function createDefaultValues(initialData?: RecipeFormData): RecipeFormData {
     title: initialData?.title ?? "",
     description: initialData?.description ?? "",
     image: initialData?.image,
+    is_public: initialData?.is_public ?? false,
     prep_time_min: initialData?.prep_time_min,
     servings: initialData?.servings ?? 4,
     ingredients:
@@ -180,7 +182,7 @@ export default function RecipeForm({
   }, [isPickingImage]);
 
   const addTag = (rawValue: string) => {
-    const cleaned = rawValue.trim().replace(/^#+/, "");
+    const cleaned = rawValue.trim().replace(/^#+/, "").trim();
     if (!cleaned) {
       setTagInput("");
       return;
@@ -303,9 +305,24 @@ export default function RecipeForm({
   };
 
   const submit = handleSubmit(async (data) => {
+    const pendingTag = tagInput.trim().replace(/^#+/, "").replace(/,$/, "").trim();
+    const tagsWithPending =
+      pendingTag &&
+      data.tags.length < 10 &&
+      !data.tags.some((tag) => tag.toLowerCase() === pendingTag.toLowerCase())
+        ? [...data.tags, pendingTag]
+        : data.tags;
+
+    if (tagsWithPending !== data.tags) {
+      setValue("tags", tagsWithPending, { shouldValidate: true });
+      setTagInput("");
+    }
+
     await onSubmit({
       ...data,
       description: data.description?.trim() ? data.description.trim() : undefined,
+      tags: tagsWithPending,
+      is_public: !!data.is_public,
       ingredients: data.ingredients.filter(
         (item) => item.name.trim() || item.amount != null || item.unit?.trim(),
       ),
@@ -549,6 +566,30 @@ export default function RecipeForm({
         {errors.tags ? <Text style={styles.errorText}>{errors.tags.message}</Text> : null}
       </View>
 
+      <Controller
+        control={control}
+        name="is_public"
+        render={({ field: { onChange, value } }) => (
+          <View style={styles.publishCard}>
+            <View style={styles.publishTextWrap}>
+              <Text style={styles.publishTitle}>Del i Opdag</Text>
+              <Text style={styles.publishBody}>
+                Offentlige opskrifter kan ses, gemmes og likes af andre brugere.
+              </Text>
+            </View>
+            <Switch
+              value={!!value}
+              onValueChange={onChange}
+              trackColor={{
+                false: theme.colors.neutral[200],
+                true: theme.colors.secondary[200],
+              }}
+              thumbColor={value ? theme.colors.secondary.main : "#fff"}
+            />
+          </View>
+        )}
+      />
+
       <View style={styles.divider} />
       <Text style={styles.sectionTitle}>Ingredienser</Text>
       <Controller
@@ -764,6 +805,33 @@ const styles = StyleSheet.create({
     color: theme.colors.secondary.dark,
     fontSize: theme.typography.sizes.sm,
     fontWeight: "600",
+  },
+  publishCard: {
+    minHeight: 76,
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.neutral[200],
+    backgroundColor: "#fff",
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing.md,
+  },
+  publishTextWrap: {
+    flex: 1,
+    gap: 3,
+  },
+  publishTitle: {
+    color: theme.colors.neutral[900],
+    fontSize: theme.typography.sizes.sm,
+    fontWeight: "800",
+  },
+  publishBody: {
+    color: theme.colors.neutral[600],
+    fontSize: theme.typography.sizes.xs,
+    lineHeight: theme.typography.lineHeights.xs,
   },
   divider: {
     height: 1,

@@ -31,6 +31,7 @@ function normalizeRecipeData(data: RecipeFormData) {
       }))
       .filter((step) => step.description),
     tags: data.tags.map((tag) => tag.trim()).filter(Boolean),
+    is_public: !!data.is_public,
   };
 }
 
@@ -114,8 +115,9 @@ export async function createLocalAdminRecipe(data: RecipeFormData) {
     image_url: normalized.image_url,
     prep_time_min: normalized.prep_time_min,
     servings: normalized.servings,
-    is_public: false,
+    is_public: normalized.is_public,
     is_standard: false,
+    like_count: 0,
     created_at: timestamp,
     updated_at: timestamp,
     ingredients: buildIngredients(recipeId, normalized.ingredients),
@@ -143,6 +145,7 @@ export async function updateLocalAdminRecipe(id: string, data: RecipeFormData) {
       title: normalized.title,
       description: normalized.description,
       image_url: normalized.image_url,
+      is_public: normalized.is_public,
       prep_time_min: normalized.prep_time_min,
       servings: normalized.servings,
       updated_at: new Date().toISOString(),

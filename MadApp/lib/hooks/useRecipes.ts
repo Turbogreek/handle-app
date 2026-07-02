@@ -18,9 +18,23 @@ type UseRecipesOptions = {
   tag?: string;
   onlyMine?: boolean;
   onlySaved?: boolean;
+  publicOnly?: boolean;
+  excludeOwn?: boolean;
   savedFilter?: "all" | "mine" | "saved" | "pinned" | "starred";
   sortBy?: "newest" | "oldest" | "name_az" | "shortest_prep";
 };
+
+function sortBySortOrder<T extends { sort_order: number | null }>(items: T[]) {
+  return [...items].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+}
+
+function belongsInRecipeBook(recipe: RecipeWithDetails, userId: string | null) {
+  return (
+    recipe.user_id === userId ||
+    recipe.is_standard ||
+    !!recipe.saved?.is_saved
+  );
+}
 
 export function useRecipes(options?: UseRecipesOptions) {
   const { user, loading: authLoading } = useAuth();
@@ -30,8 +44,12 @@ export function useRecipes(options?: UseRecipesOptions) {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<PostgrestError | null>(null);
 
-  const fetchRecipes = useCallback(async () => {
-    setLoading(true);
+  const fetchRecipes = useCallback(async (config?: { showLoading?: boolean }) => {
+    const showLoading = config?.showLoading ?? true;
+
+    if (showLoading) {
+      setLoading(true);
+    }
     setError(null);
 
     try {
@@ -56,12 +74,16 @@ export function useRecipes(options?: UseRecipesOptions) {
               return false;
             }
 
+            if (options?.publicOnly && !recipe.is_public) {
+              return false;
+            }
+
             if (activeSavedFilter === "mine") {
               return recipe.user_id === "admin";
             }
 
             if (activeSavedFilter === "saved") {
-              return !!recipe.saved;
+              return !!recipe.saved?.is_saved;
             }
 
             if (activeSavedFilter === "pinned") {
@@ -94,7 +116,9 @@ export function useRecipes(options?: UseRecipesOptions) {
 
         if (isMounted.current) {
           setRecipes(filteredRecipes);
-          setLoading(false);
+          if (showLoading) {
+            setLoading(false);
+          }
         }
         return;
       }
@@ -104,13 +128,17 @@ export function useRecipes(options?: UseRecipesOptions) {
 
       if (options?.onlyMine && !userId) {
         setRecipes([]);
-        setLoading(false);
+        if (showLoading) {
+          setLoading(false);
+        }
         return;
       }
 
       if (options?.onlySaved && !userId) {
         setRecipes([]);
-        setLoading(false);
+        if (showLoading) {
+          setLoading(false);
+        }
         return;
       }
 
@@ -129,18 +157,20 @@ export function useRecipes(options?: UseRecipesOptions) {
       ) {
         const { data: savedRows, error: savedErr } = await supabase
           .from("saved_recipes")
-          .select("recipe_id, is_pinned, is_starred")
+          .select("recipe_id, is_saved, is_pinned, is_starred")
           .eq("user_id", userId);
         if (savedErr) throw savedErr;
         const filteredRows = (savedRows ?? []).filter((row: any) => {
           if (activeSavedFilter === "pinned") return !!row.is_pinned;
           if (activeSavedFilter === "starred") return !!row.is_starred;
-          return true;
+          return !!row.is_saved;
         });
         recipeIdFilter = filteredRows.map((r: any) => r.recipe_id) as string[];
         if (recipeIdFilter.length === 0) {
           setRecipes([]);
-          setLoading(false);
+          if (showLoading) {
+            setLoading(false);
+          }
           return;
         }
       }
@@ -154,7 +184,9 @@ export function useRecipes(options?: UseRecipesOptions) {
         const tagIds = (tagRows ?? []).map((r: any) => r.recipe_id) as string[];
         if (tagIds.length === 0) {
           setRecipes([]);
-          setLoading(false);
+          if (showLoading) {
+            setLoading(false);
+          }
           return;
         }
         recipeIdFilter = recipeIdFilter
@@ -162,7 +194,9 @@ export function useRecipes(options?: UseRecipesOptions) {
           : tagIds;
         if (recipeIdFilter.length === 0) {
           setRecipes([]);
-          setLoading(false);
+          if (showLoading) {
+            setLoading(false);
+          }
           return;
         }
       }
@@ -178,6 +212,14 @@ export function useRecipes(options?: UseRecipesOptions) {
 
       if (activeSavedFilter === "mine" && userId) {
         q = q.eq("user_id", userId);
+      }
+
+      if (options?.publicOnly) {
+        q = q.eq("is_public", true);
+      }
+
+      if (options?.excludeOwn && userId) {
+        q = q.neq("user_id", userId);
       }
 
       if (recipeIdFilter) {
@@ -210,6 +252,22 @@ export function useRecipes(options?: UseRecipesOptions) {
         });
       }
 
+      const authorMap: Record<string, string | null> = {};
+      const authorIds = Array.from(
+        new Set((recipeRows ?? []).map((r: any) => r.user_id).filter(Boolean)),
+      );
+
+      if (authorIds.length > 0) {
+        const { data: profileRows } = await (supabase
+          .from("profiles") as any)
+          .select("id, full_name")
+          .in("id", authorIds);
+
+        (profileRows ?? []).forEach((profile: any) => {
+          authorMap[profile.id] = profile.full_name ?? null;
+        });
+      }
+
       const transformed: RecipeWithDetails[] = (recipeRows ?? [])
         .map((r: any) => {
           const base: Recipe = {
@@ -222,14 +280,13 @@ export function useRecipes(options?: UseRecipesOptions) {
             servings: r.servings ?? null,
             is_public: r.is_public,
             is_standard: r.is_standard,
+            like_count: r.like_count ?? 0,
             created_at: r.created_at,
             updated_at: r.updated_at,
           };
 
-          const ingredients = (r.ingredients ?? []) as Ingredient[];
-          const steps = ((r.steps ?? []) as Step[]).sort(
-            (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
-          );
+          const ingredients = sortBySortOrder((r.ingredients ?? []) as Ingredient[]);
+          const steps = sortBySortOrder((r.steps ?? []) as Step[]);
           const tags = (r.recipe_tags ?? []) as RecipeTag[];
 
           return {
@@ -238,10 +295,15 @@ export function useRecipes(options?: UseRecipesOptions) {
             steps,
             tags,
             saved: savedMap[r.id],
+            author_name: authorMap[r.user_id] ?? null,
           };
         })
         .filter((recipe: RecipeWithDetails) => {
-          if (activeSavedFilter === "saved") return !!recipe.saved;
+          if (activeSavedFilter === "all" && userId && !options?.publicOnly) {
+            return belongsInRecipeBook(recipe, userId);
+          }
+
+          if (activeSavedFilter === "saved") return !!recipe.saved?.is_saved;
           if (activeSavedFilter === "pinned") return !!recipe.saved?.is_pinned;
           if (activeSavedFilter === "starred")
             return !!recipe.saved?.is_starred;
@@ -252,13 +314,15 @@ export function useRecipes(options?: UseRecipesOptions) {
     } catch (err: any) {
       if (isMounted.current) setError(err as PostgrestError);
     } finally {
-      if (isMounted.current) setLoading(false);
+      if (isMounted.current && showLoading) setLoading(false);
     }
   }, [
     options?.search,
     options?.tag,
     options?.onlyMine,
     options?.onlySaved,
+    options?.publicOnly,
+    options?.excludeOwn,
     options?.savedFilter,
     options?.sortBy,
     user?.id,
@@ -279,7 +343,7 @@ export function useRecipes(options?: UseRecipesOptions) {
     }
 
     return subscribeToRecipeSync(() => {
-      fetchRecipes();
+      fetchRecipes({ showLoading: false });
     });
   }, [authLoading, fetchRecipes]);
 
@@ -287,7 +351,7 @@ export function useRecipes(options?: UseRecipesOptions) {
     recipes,
     loading: loading || authLoading,
     error,
-    refetch: fetchRecipes,
+    refetch: () => fetchRecipes(),
   };
 }
 
@@ -299,9 +363,13 @@ export function useRecipe(id: string) {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<PostgrestError | null>(null);
 
-  const fetchRecipe = useCallback(async () => {
+  const fetchRecipe = useCallback(async (config?: { showLoading?: boolean }) => {
     if (!id) return;
-    setLoading(true);
+    const showLoading = config?.showLoading ?? true;
+
+    if (showLoading) {
+      setLoading(true);
+    }
     setError(null);
 
     try {
@@ -313,7 +381,9 @@ export function useRecipe(id: string) {
 
         if (isMounted.current) {
           setRecipe(localRecipe);
-          setLoading(false);
+          if (showLoading) {
+            setLoading(false);
+          }
         }
         return;
       }
@@ -327,10 +397,8 @@ export function useRecipe(id: string) {
 
       const r: any = rows;
 
-      const ingredients = (r.ingredients ?? []) as Ingredient[];
-      const steps = ((r.steps ?? []) as Step[]).sort(
-        (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
-      );
+      const ingredients = sortBySortOrder((r.ingredients ?? []) as Ingredient[]);
+      const steps = sortBySortOrder((r.steps ?? []) as Step[]);
       const tags = (r.recipe_tags ?? []) as RecipeTag[];
 
       let saved: SavedRecipe | undefined = undefined;
@@ -355,6 +423,7 @@ export function useRecipe(id: string) {
         servings: r.servings ?? null,
         is_public: r.is_public,
         is_standard: r.is_standard,
+        like_count: r.like_count ?? 0,
         created_at: r.created_at,
         updated_at: r.updated_at,
         ingredients,
@@ -367,7 +436,7 @@ export function useRecipe(id: string) {
     } catch (err: any) {
       if (isMounted.current) setError(err as PostgrestError);
     } finally {
-      if (isMounted.current) setLoading(false);
+      if (isMounted.current && showLoading) setLoading(false);
     }
   }, [id, user?.id]);
 
@@ -385,7 +454,7 @@ export function useRecipe(id: string) {
     }
 
     return subscribeToRecipeSync(() => {
-      fetchRecipe();
+      fetchRecipe({ showLoading: false });
     });
   }, [authLoading, fetchRecipe, id]);
 
@@ -393,7 +462,7 @@ export function useRecipe(id: string) {
     recipe,
     loading: loading || authLoading,
     error,
-    refetch: fetchRecipe,
+    refetch: () => fetchRecipe(),
   };
 }
 

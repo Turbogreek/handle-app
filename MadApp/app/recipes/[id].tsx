@@ -34,11 +34,12 @@ export default function RecipeDetail() {
     isPinned,
     isStarred,
     canManageSavedRecipes,
+    isMutating,
     toggleSave,
     togglePin,
     toggleStar,
   } = useSavedRecipe(recipe?.id ?? "", {
-    isSaved: !!recipe?.saved,
+    isSaved: !!recipe?.saved?.is_saved,
     isPinned: !!recipe?.saved?.is_pinned,
     isStarred: !!recipe?.saved?.is_starred,
   });
@@ -226,8 +227,13 @@ export default function RecipeDetail() {
           {canManageSavedRecipes ? (
             <View style={styles.actionRow}>
               <TouchableOpacity
-                style={[styles.actionButton, isSaved && styles.actionButtonActive]}
+                style={[
+                  styles.actionButton,
+                  isSaved && styles.actionButtonActive,
+                  isMutating ? styles.actionButtonDisabled : null,
+                ]}
                 onPress={() => toggleSave()}
+                disabled={isMutating}
                 activeOpacity={0.9}
               >
                 <MaterialIcons
@@ -239,8 +245,13 @@ export default function RecipeDetail() {
                 />
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.actionButton, isPinned && styles.actionButtonActive]}
+                style={[
+                  styles.actionButton,
+                  isPinned && styles.actionButtonActive,
+                  isMutating ? styles.actionButtonDisabled : null,
+                ]}
                 onPress={() => togglePin()}
+                disabled={isMutating}
                 activeOpacity={0.9}
               >
                 <MaterialIcons
@@ -255,12 +266,14 @@ export default function RecipeDetail() {
                 style={[
                   styles.actionButton,
                   isStarred && styles.actionButtonActive,
+                  isMutating ? styles.actionButtonDisabled : null,
                 ]}
                 onPress={() => toggleStar()}
+                disabled={isMutating}
                 activeOpacity={0.9}
               >
                 <MaterialIcons
-                  name={isStarred ? "star" : "star-border"}
+                  name={isStarred ? "favorite" : "favorite-border"}
                   size={18}
                   color={
                     isStarred ? "#fff" : theme.colors.neutral[700]
@@ -540,6 +553,9 @@ const styles = StyleSheet.create({
   actionButtonActive: {
     backgroundColor: theme.colors.primary.main,
     borderColor: theme.colors.primary.main,
+  },
+  actionButtonDisabled: {
+    opacity: 0.55,
   },
   servingsSection: {
     marginTop: theme.spacing.lg,

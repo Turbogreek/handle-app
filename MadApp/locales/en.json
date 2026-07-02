@@ -43,12 +43,27 @@
     "prices": "Prices"
   },
   "recipes": {
+    "header": {
+      "title": "Recipes",
+      "subtitle": "Find, save, and build your favorites",
+      "searchPlaceholder": "Search recipes"
+    },
+    "admin": {
+      "notice": "Admin testing can create and edit locally. Saved recipes require a real account.",
+      "title": "Admin test",
+      "accountTitle": "Account",
+      "localBody": "You are in the local testing flow on this device. Recipes are saved locally, while favorites and cloud features require a real account.",
+      "realBody": "You are signed in with a real account and can use saved recipes, favorites, and cloud images.",
+      "profile": "View profile",
+      "switchAccount": "Switch to real account",
+      "logout": "Log out"
+    },
     "scopes": {
       "all": "All",
       "mine": "Mine",
       "saved": "Saved",
       "pinned": "Pinned",
-      "starred": "Starred"
+      "starred": "Likes"
     },
     "sort": {
       "title": "Sort",
@@ -59,10 +74,34 @@
     },
     "allTags": "All tags",
     "createFirst": "Create your first",
+    "card": {
+      "fallbackTag": "Recipe",
+      "readyToSave": "Ready to save",
+      "servings": "{{count}} servings",
+      "unknownAuthor": "MadApp user",
+      "noPrepTime": "No time set",
+      "adminSaveHint": "Saving requires a real account"
+    },
     "empty": {
       "default": "No recipes yet",
       "saved": "No saved recipes yet",
-      "search": "No results for your search"
+      "search": "No results for your search",
+      "body": "Create your first recipe, or use filters to find your saved favorites."
+    }
+  },
+  "discover": {
+    "title": "Discover",
+    "subtitle": "Public recipes from other users",
+    "searchPlaceholder": "Search community recipes",
+    "sort": {
+      "newest": "Newest",
+      "nameAz": "A-Z",
+      "shortestPrep": "Fastest"
+    },
+    "empty": {
+      "default": "No public recipes yet",
+      "search": "No public recipes match",
+      "body": "When users share recipes in Discover, you can find them here and save your favorites."
     }
   },
   "common": {
@@ -73,7 +112,9 @@
     "loading": "Loading...",
     "retry": "Try again",
     "back": "Back",
+    "recipes_load_error": "Could not load recipes.",
     "no_saved_recipes": "No saved recipes yet",
+    "no_liked_recipes": "No likes yet",
     "no_results_for_search": "No results for your search"
   }
 }

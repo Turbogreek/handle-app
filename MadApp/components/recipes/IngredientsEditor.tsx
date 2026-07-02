@@ -23,6 +23,17 @@ const EMPTY_INGREDIENT: IngredientItem = {
   unit: "",
 };
 
+function parseAmountInput(value: string) {
+  const normalized = value.replace(/[^0-9.,]/g, "").replace(",", ".");
+
+  if (!normalized.trim()) {
+    return undefined;
+  }
+
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
 export default function IngredientsEditor({ value, onChange }: Props) {
   const items = value.length > 0 ? value : [EMPTY_INGREDIENT];
   const nameRefs = useRef<Array<TextInput | null>>([]);
@@ -53,7 +64,7 @@ export default function IngredientsEditor({ value, onChange }: Props) {
       if (field === "amount") {
         return {
           ...item,
-          amount: nextValue.trim() ? Number(nextValue) : undefined,
+          amount: parseAmountInput(nextValue),
         };
       }
 
@@ -97,9 +108,7 @@ export default function IngredientsEditor({ value, onChange }: Props) {
 
           <TextInput
             value={item.amount != null ? `${item.amount}` : ""}
-            onChangeText={(text) =>
-              updateItem(index, "amount", text.replace(/[^0-9.,]/g, "").replace(",", "."))
-            }
+            onChangeText={(text) => updateItem(index, "amount", text)}
             placeholder="Mængde"
             placeholderTextColor={theme.colors.neutral[400]}
             keyboardType="decimal-pad"

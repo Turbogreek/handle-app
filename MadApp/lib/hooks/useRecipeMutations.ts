@@ -19,6 +19,7 @@ function normalizeRecipeData(data: RecipeFormData) {
     image: data.image,
     prep_time_min: data.prep_time_min ?? null,
     servings: data.servings ?? null,
+    is_public: !!data.is_public,
     ingredients: data.ingredients
       .map((ingredient) => ({
         name: ingredient.name.trim(),
@@ -96,7 +97,7 @@ export async function createRecipe(
         image_url: imageUrl,
         prep_time_min: normalized.prep_time_min,
         servings: normalized.servings,
-        is_public: false,
+        is_public: normalized.is_public,
         is_standard: false,
       })
       .select("id")
@@ -151,9 +152,6 @@ export async function createRecipe(
         throw error;
       }
     }
-
-    notifyRecipeChanged();
-    return recipeId;
   } catch (error) {
     if (recipeId) {
       try {
@@ -177,6 +175,9 @@ export async function createRecipe(
 
     throw error;
   }
+
+  notifyRecipeChanged();
+  return recipeId;
 }
 
 export async function updateRecipe(
@@ -210,31 +211,8 @@ export async function updateRecipe(
 
   const imageUrl = await resolveImageUrl(normalized.image, userId ?? "user");
   const uploadedNewImage = isNewlyUploadedImage(normalized.image, imageUrl);
-  let recipeUpdated = false;
 
   try {
-    let recipeUpdateQuery = recipesTable
-      .update({
-        title: normalized.title,
-        description: normalized.description,
-        image_url: imageUrl,
-        prep_time_min: normalized.prep_time_min,
-        servings: normalized.servings,
-      })
-      .eq("id", id);
-
-    if (userId) {
-      recipeUpdateQuery = recipeUpdateQuery.eq("user_id", userId);
-    }
-
-    const { error: recipeError } = await recipeUpdateQuery;
-
-    if (recipeError) {
-      throw recipeError;
-    }
-
-    recipeUpdated = true;
-
     const [ingredientsDelete, stepsDelete, tagsDelete] = await Promise.all([
       supabase.from("ingredients").delete().eq("recipe_id", id),
       supabase.from("steps").delete().eq("recipe_id", id),
@@ -283,10 +261,30 @@ export async function updateRecipe(
       if (error) throw error;
     }
 
+    let recipeUpdateQuery = recipesTable
+      .update({
+        title: normalized.title,
+        description: normalized.description,
+        image_url: imageUrl,
+        prep_time_min: normalized.prep_time_min,
+        servings: normalized.servings,
+        is_public: normalized.is_public,
+      })
+      .eq("id", id);
+
+    if (userId) {
+      recipeUpdateQuery = recipeUpdateQuery.eq("user_id", userId);
+    }
+
+    const { error: recipeError } = await recipeUpdateQuery;
+
+    if (recipeError) {
+      throw recipeError;
+    }
+
     await cleanupPreviousRecipeImage(existingRecipe.image_url, imageUrl);
-    notifyRecipeChanged();
   } catch (error) {
-    if (!recipeUpdated && uploadedNewImage && imageUrl) {
+    if (uploadedNewImage && imageUrl) {
       try {
         await cleanupPreviousRecipeImage(imageUrl);
       } catch {
@@ -296,6 +294,8 @@ export async function updateRecipe(
 
     throw error;
   }
+
+  notifyRecipeChanged();
 }
 
 export async function deleteRecipe(id: string, userId?: string): Promise<void> {
@@ -305,19 +305,33 @@ export async function deleteRecipe(id: string, userId?: string): Promise<void> {
   }
 
   const recipesTable = supabase.from("recipes") as any;
-  const { data: existingRecipe, error: existingRecipeError } = await recipesTable
-    .select("image_url")
-    .eq("id", id)
-    .maybeSingle();
+  let existingRecipeQuery = recipesTable.select("image_url, user_id").eq("id", id);
+
+  if (userId) {
+    existingRecipeQuery = existingRecipeQuery.eq("user_id", userId);
+  }
+
+  const { data: existingRecipe, error: existingRecipeError } =
+    await existingRecipeQuery.maybeSingle();
 
   if (existingRecipeError) {
     throw existingRecipeError;
   }
 
-  const { error: savedError } = await supabase
+  if (!existingRecipe) {
+    throw new Error("Kunne ikke finde opskriften, eller du kan ikke slette den.");
+  }
+
+  let savedDeleteQuery = supabase
     .from("saved_recipes")
     .delete()
     .eq("recipe_id", id);
+
+  if (userId) {
+    savedDeleteQuery = savedDeleteQuery.eq("user_id", userId);
+  }
+
+  const { error: savedError } = await savedDeleteQuery;
 
   if (savedError) {
     throw savedError;
@@ -336,5 +350,6 @@ export async function deleteRecipe(id: string, userId?: string): Promise<void> {
   }
 
   await cleanupPreviousRecipeImage(existingRecipe?.image_url);
+
   notifyRecipeChanged();
 }
