@@ -14,6 +14,7 @@ import { useRouter } from "expo-router";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import RecipeCard from "../../components/recipes/RecipeCard";
+import AccountMenuButton from "../../components/navigation/AccountMenuButton";
 import { theme } from "../../constants/theme";
 import { useRecipes } from "../../lib/hooks/useRecipes";
 import { t } from "../../lib/i18n";
@@ -86,6 +87,7 @@ export default function DiscoverScreen() {
               </Text>
             </View>
           </View>
+          <AccountMenuButton />
         </View>
 
         <View style={styles.searchShell}>
@@ -149,7 +151,7 @@ export default function DiscoverScreen() {
                   !tag ? styles.tagResetTextActive : null,
                 ]}
               >
-                Alle tags
+                {t("recipes.allTags")}
               </Text>
             </TouchableOpacity>
           ) : null}
@@ -265,6 +267,9 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.neutral[50],
   },
   topBar: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingTop: theme.spacing.sm,
     paddingBottom: theme.spacing.md,
   },
@@ -272,6 +277,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing.sm,
+    flex: 1,
+    paddingRight: theme.spacing.md,
   },
   brandBadge: {
     width: 38,

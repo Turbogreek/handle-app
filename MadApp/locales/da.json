@@ -38,9 +38,11 @@
   },
   "tabs": {
     "recipes": "Opskrifter",
+    "discover": "Opdag",
     "community": "Community",
     "pantry": "Lager",
-    "prices": "Priser"
+    "prices": "Priser",
+    "offers": "Tilbud"
   },
   "recipes": {
     "header": {
@@ -62,6 +64,7 @@
       "all": "Alle",
       "mine": "Mine",
       "saved": "Gemte",
+      "standard": "Standard",
       "pinned": "Pinnede",
       "starred": "Likes"
     },
@@ -79,12 +82,116 @@
       "readyToSave": "Klar til at gemme",
       "servings": "{{count}} portioner",
       "unknownAuthor": "MadApp bruger",
+      "prepTime": "{{minutes}} min",
       "noPrepTime": "Ingen tid sat",
       "adminSaveHint": "Gemning kr\u00e6ver rigtig konto"
+    },
+    "detail": {
+      "loadError": "Kunne ikke hente opskriften.",
+      "adminSaveHint": "Gemning og favoritter kr\u00e6ver en rigtig konto.",
+      "adjustServings": "Tilpas portioner",
+      "ingredientsTitle": "Ingredienser",
+      "ingredientsHint": "Tryk p\u00e5 en ingrediens for at markere den som klaret.",
+      "stepsTitle": "Fremgangsm\u00e5de",
+      "stepsHint": "Marker et trin som f\u00e6rdigt, og start timeren n\u00e5r du har brug for den.",
+      "timerRunning": "Timer {{time}}",
+      "startTimer": "Start timer"
+    },
+    "create": {
+      "title": "Ny opskrift",
+      "submit": "Opret opskrift",
+      "adminNoticeTitle": "Admin-test gemmer lokalt",
+      "adminNoticeBody": "Opskrifter og billeder gemmes kun p\u00e5 denne enhed under udvikling. Gemning, favoritter og billedupload til skyen kr\u00e6ver en rigtig konto.",
+      "accountNoticeTitle": "Gemmes p\u00e5 din konto",
+      "accountNoticeBody": "Opskriften gemmes i Supabase, og nye billeder uploades til appens delte lager.",
+      "loginRequired": "Du skal v\u00e6re logget ind for at gemme en opskrift.",
+      "saveError": "Kunne ikke gemme opskriften eller billedet. Pr\u00f8v igen.",
+      "manualImageHint": "Emulatoren kan miste forbindelsen til Galleri. Inds\u00e6t et billedlink her for at teste lokal admin-flow uden upload."
+    },
+    "edit": {
+      "title": "Rediger opskrift",
+      "submit": "Gem \u00e6ndringer",
+      "loading": "Indl\u00e6ser opskrift...",
+      "adminNoticeTitle": "Admin-test redigerer lokalt",
+      "adminNoticeBody": "\u00c6ndringer og billeder opdateres kun p\u00e5 denne enhed i udviklingsflowet.",
+      "accountNoticeTitle": "Redigerer din gemte opskrift",
+      "accountNoticeBody": "\u00c6ndringer gemmes i Supabase. Hvis du skifter eller fjerner billedet, rydder appen det gamle uploadede billede op bagefter.",
+      "loginRequiredSave": "Du skal v\u00e6re logget ind for at gemme \u00e6ndringer.",
+      "loginRequiredDelete": "Du skal v\u00e6re logget ind for at slette opskriften.",
+      "saveError": "Kunne ikke gemme \u00e6ndringerne eller billedet. Pr\u00f8v igen.",
+      "deleteError": "Kunne ikke slette opskriften. Pr\u00f8v igen.",
+      "blockedTitle": "Du kan ikke redigere denne opskrift",
+      "blockedBody": "Kun ejeren af opskriften kan \u00e6ndre eller slette den. G\u00e5 tilbage til opskriften eller opret din egen version.",
+      "manualImageHint": "Brug et billedlink som udviklingsfallback, hvis emulatorens Galleri afbryder Expo-sessionen.",
+      "imageHelp": "Lad billedet v\u00e6re ur\u00f8rt for at beholde det. Tryk p\u00e5 Fjern, hvis billedet skal slettes, n\u00e5r du gemmer.",
+      "deleteTitle": "Slet opskrift?",
+      "deleteBody": "Opskriften og eventuelt tilknyttet billede bliver fjernet. Denne handling kan ikke fortrydes.",
+      "deleting": "Sletter...",
+      "confirmDelete": "Ja, slet opskrift"
+    },
+    "form": {
+      "defaultSubmit": "Gem opskrift",
+      "saving": "Gemmer...",
+      "imagePermissionError": "Giv adgang til billeder for at tilf\u00f8je et foto.",
+      "imageLibraryError": "Kunne ikke \u00e5bne dit billedbibliotek. Pr\u00f8v igen.",
+      "imagePickerUnavailable": "Kunne ikke \u00e5bne billedv\u00e6lgeren p\u00e5 denne Android-enhed. Pr\u00f8v p\u00e5 en fysisk enhed eller en emulator med Galleri eller Google Fotos.",
+      "invalidManualImageUrl": "Inds\u00e6t et gyldigt billedlink, der starter med http eller https.",
+      "changeImage": "Skift billede",
+      "removeImage": "Fjern",
+      "addImageTitle": "Tilf\u00f8j billede",
+      "addImageBody": "V\u00e6lg et billede til opskriften fra dit bibliotek.",
+      "pickingImage": "Henter valgt billede...",
+      "imageReady": "Valgt billede er klar til gemning.",
+      "manualImageLabel": "Billedlink til test",
+      "manualImageHint": "Brug et direkte billedlink som emulator-fallback under udvikling.",
+      "applyManualImage": "Brug billedlink",
+      "titleLabel": "Titel",
+      "titlePlaceholder": "Fx Cremet tomatsuppe",
+      "descriptionLabel": "Beskrivelse",
+      "descriptionPlaceholder": "Kort beskrivelse af retten, smag og servering",
+      "prepTimeLabel": "Tilberedningstid",
+      "minutesHelper": "minutter",
+      "servingsLabel": "Portioner",
+      "servingsHelper": "antal personer",
+      "tagsLabel": "Tags",
+      "tagsPlaceholder": "Skriv et tag og tryk enter",
+      "tagsHelper": "Fx hurtig, vegetarisk eller hverdagsmad",
+      "publishTitle": "Del i Opdag",
+      "publishBody": "Offentlige opskrifter kan ses, gemmes og likes af andre brugere.",
+      "ingredientsTitle": "Ingredienser",
+      "stepsTitle": "Fremgangsm\u00e5de"
+    },
+    "ingredients": {
+      "amountPlaceholder": "M\u00e6ngde",
+      "unitPlaceholder": "g / ml / stk",
+      "namePlaceholder": "Ingrediensnavn",
+      "add": "Tilf\u00f8j ingrediens",
+      "counter": "{{count}}/50 ingredienser"
+    },
+    "steps": {
+      "descriptionPlaceholder": "Beskriv hvad der skal ske i dette trin",
+      "timer": "Timer",
+      "timerMinutes": "{{minutes}} min",
+      "noTimer": "Ingen",
+      "add": "Tilf\u00f8j trin",
+      "counter": "{{count}}/30 trin"
+    },
+    "validation": {
+      "titleMin": "Titlen skal v\u00e6re mindst 2 tegn",
+      "titleMax": "Titlen m\u00e5 h\u00f8jst v\u00e6re 100 tegn",
+      "descriptionMax": "Beskrivelsen m\u00e5 h\u00f8jst v\u00e6re 500 tegn",
+      "prepTimePositive": "Tilberedningstid skal v\u00e6re et positivt tal",
+      "servingsInt": "Portioner skal v\u00e6re et helt tal",
+      "servingsMin": "Der skal v\u00e6re mindst 1 portion",
+      "servingsMax": "Der m\u00e5 h\u00f8jst v\u00e6re 100 portioner",
+      "ingredientsMin": "Tilf\u00f8j mindst \u00e9n ingrediens",
+      "stepsMin": "Tilf\u00f8j mindst \u00e9t trin",
+      "tagsMax": "Du kan h\u00f8jst tilf\u00f8je 10 tags"
     },
     "empty": {
       "default": "Ingen opskrifter endnu",
       "saved": "Ingen gemte opskrifter endnu",
+      "standard": "Ingen standardopskrifter endnu",
       "search": "Ingen resultater for din s\u00f8gning",
       "body": "Opret din f\u00f8rste opskrift, eller brug filtrene til at finde dine gemte favoritter."
     }
@@ -102,6 +209,53 @@
       "default": "Ingen offentlige opskrifter endnu",
       "search": "Ingen offentlige opskrifter matcher",
       "body": "N\u00e5r brugere deler opskrifter i Opdag, kan du finde dem her og gemme dine favoritter."
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "loading": "Indl\u00e6ser profil...",
+    "loadError": "Kunne ikke hente profilen. Pr\u00f8v igen.",
+    "saveError": "Kunne ikke gemme profilen. Pr\u00f8v igen.",
+    "saved": "Profilen er gemt.",
+    "adminBlockedTitle": "Lokal admin har ingen profil",
+    "adminBlockedBody": "Denne side bruges til rigtige Supabase-konti. G\u00e5 tilbage og skift til en rigtig konto, hvis du vil gemme navn og kontodata.",
+    "fallbackTitle": "Din profil",
+    "heroBody": "Hold dine kontooplysninger opdateret. Flere profilfelter kan komme senere.",
+    "email": "Email",
+    "fullName": "Fulde navn",
+    "namePlaceholder": "Skriv dit navn",
+    "createdAt": "Oprettet",
+    "updatedAt": "Sidst opdateret",
+    "notSet": "Ikke sat endnu",
+    "saving": "Gemmer...",
+    "save": "Gem profil"
+  },
+  "prices": {
+    "title": "Tilbud",
+    "subtitle": "Et hurtigt overblik over varer du kan bygge retter ud fra",
+    "heroEyebrow": "P\u00e5 vej",
+    "heroTitle": "Tilbudsflowet bliver n\u00e6ste store spor",
+    "heroBody": "Her samler vi snart tilbud, k\u00e6der og inspiration side om side med opskrifterne. Indtil da har du en enkel visning til styling og test.",
+    "useInRecipe": "Brug i opskrift",
+    "mock": {
+      "tomatoes": {
+        "title": "Tomater p\u00e5 d\u00e5se",
+        "store": "Netto",
+        "price": "8,95 kr",
+        "note": "God til supper, saucer og gryderetter"
+      },
+      "pasta": {
+        "title": "Frisk pasta",
+        "store": "F\u00f8tex",
+        "price": "19,00 kr",
+        "note": "Passer godt til hurtige hverdagsretter"
+      },
+      "chicken": {
+        "title": "Kyllingebryst",
+        "store": "Bilka",
+        "price": "42,50 kr",
+        "note": "Ugens proteinvalg til meal prep"
+      }
     }
   },
   "common": {

@@ -38,9 +38,11 @@
   },
   "tabs": {
     "recipes": "Recipes",
+    "discover": "Discover",
     "community": "Community",
     "pantry": "Pantry",
-    "prices": "Prices"
+    "prices": "Prices",
+    "offers": "Offers"
   },
   "recipes": {
     "header": {
@@ -62,6 +64,7 @@
       "all": "All",
       "mine": "Mine",
       "saved": "Saved",
+      "standard": "Standard",
       "pinned": "Pinned",
       "starred": "Likes"
     },
@@ -79,12 +82,116 @@
       "readyToSave": "Ready to save",
       "servings": "{{count}} servings",
       "unknownAuthor": "MadApp user",
+      "prepTime": "{{minutes}} min",
       "noPrepTime": "No time set",
       "adminSaveHint": "Saving requires a real account"
+    },
+    "detail": {
+      "loadError": "Could not load the recipe.",
+      "adminSaveHint": "Saving and favorites require a real account.",
+      "adjustServings": "Adjust servings",
+      "ingredientsTitle": "Ingredients",
+      "ingredientsHint": "Tap an ingredient to mark it as done.",
+      "stepsTitle": "Method",
+      "stepsHint": "Mark a step as done, and start the timer when you need it.",
+      "timerRunning": "Timer {{time}}",
+      "startTimer": "Start timer"
+    },
+    "create": {
+      "title": "New recipe",
+      "submit": "Create recipe",
+      "adminNoticeTitle": "Admin test saves locally",
+      "adminNoticeBody": "Recipes and images are saved only on this device during development. Saving, favorites, and cloud image uploads require a real account.",
+      "accountNoticeTitle": "Saved to your account",
+      "accountNoticeBody": "The recipe is saved in Supabase, and new images are uploaded to the app's shared storage.",
+      "loginRequired": "You must be logged in to save a recipe.",
+      "saveError": "Could not save the recipe or image. Try again.",
+      "manualImageHint": "The emulator can lose its Gallery connection. Add an image link here to test local admin flow without upload."
+    },
+    "edit": {
+      "title": "Edit recipe",
+      "submit": "Save changes",
+      "loading": "Loading recipe...",
+      "adminNoticeTitle": "Admin test edits locally",
+      "adminNoticeBody": "Changes and images are updated only on this device in the development flow.",
+      "accountNoticeTitle": "Editing your saved recipe",
+      "accountNoticeBody": "Changes are saved in Supabase. If you replace or remove the image, the app cleans up the old uploaded image afterward.",
+      "loginRequiredSave": "You must be logged in to save changes.",
+      "loginRequiredDelete": "You must be logged in to delete the recipe.",
+      "saveError": "Could not save the changes or image. Try again.",
+      "deleteError": "Could not delete the recipe. Try again.",
+      "blockedTitle": "You cannot edit this recipe",
+      "blockedBody": "Only the recipe owner can edit or delete it. Go back to the recipe or create your own version.",
+      "manualImageHint": "Use an image link as a development fallback if the emulator Gallery interrupts the Expo session.",
+      "imageHelp": "Leave the image untouched to keep it. Press Remove if the image should be deleted when you save.",
+      "deleteTitle": "Delete recipe?",
+      "deleteBody": "The recipe and any linked image will be removed. This action cannot be undone.",
+      "deleting": "Deleting...",
+      "confirmDelete": "Yes, delete recipe"
+    },
+    "form": {
+      "defaultSubmit": "Save recipe",
+      "saving": "Saving...",
+      "imagePermissionError": "Allow photo access to add an image.",
+      "imageLibraryError": "Could not open your image library. Try again.",
+      "imagePickerUnavailable": "Could not open the image picker on this Android device. Try on a physical device or an emulator with Gallery or Google Photos.",
+      "invalidManualImageUrl": "Enter a valid image link starting with http or https.",
+      "changeImage": "Change image",
+      "removeImage": "Remove",
+      "addImageTitle": "Add image",
+      "addImageBody": "Choose an image for the recipe from your library.",
+      "pickingImage": "Loading selected image...",
+      "imageReady": "Selected image is ready to save.",
+      "manualImageLabel": "Image link for testing",
+      "manualImageHint": "Use a direct image link as an emulator fallback during development.",
+      "applyManualImage": "Use image link",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Ex Creamy tomato soup",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Short description of the dish, flavor, and serving",
+      "prepTimeLabel": "Prep time",
+      "minutesHelper": "minutes",
+      "servingsLabel": "Servings",
+      "servingsHelper": "number of people",
+      "tagsLabel": "Tags",
+      "tagsPlaceholder": "Write a tag and press enter",
+      "tagsHelper": "Ex quick, vegetarian, or weeknight",
+      "publishTitle": "Share in Discover",
+      "publishBody": "Public recipes can be viewed, saved, and liked by other users.",
+      "ingredientsTitle": "Ingredients",
+      "stepsTitle": "Method"
+    },
+    "ingredients": {
+      "amountPlaceholder": "Amount",
+      "unitPlaceholder": "g / ml / pcs",
+      "namePlaceholder": "Ingredient name",
+      "add": "Add ingredient",
+      "counter": "{{count}}/50 ingredients"
+    },
+    "steps": {
+      "descriptionPlaceholder": "Describe what should happen in this step",
+      "timer": "Timer",
+      "timerMinutes": "{{minutes}} min",
+      "noTimer": "None",
+      "add": "Add step",
+      "counter": "{{count}}/30 steps"
+    },
+    "validation": {
+      "titleMin": "The title must be at least 2 characters",
+      "titleMax": "The title can be at most 100 characters",
+      "descriptionMax": "The description can be at most 500 characters",
+      "prepTimePositive": "Prep time must be a positive number",
+      "servingsInt": "Servings must be a whole number",
+      "servingsMin": "There must be at least 1 serving",
+      "servingsMax": "There can be at most 100 servings",
+      "ingredientsMin": "Add at least one ingredient",
+      "stepsMin": "Add at least one step",
+      "tagsMax": "You can add at most 10 tags"
     },
     "empty": {
       "default": "No recipes yet",
       "saved": "No saved recipes yet",
+      "standard": "No standard recipes yet",
       "search": "No results for your search",
       "body": "Create your first recipe, or use filters to find your saved favorites."
     }
@@ -102,6 +209,53 @@
       "default": "No public recipes yet",
       "search": "No public recipes match",
       "body": "When users share recipes in Discover, you can find them here and save your favorites."
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "loading": "Loading profile...",
+    "loadError": "Could not load the profile. Try again.",
+    "saveError": "Could not save the profile. Try again.",
+    "saved": "Profile saved.",
+    "adminBlockedTitle": "Local admin has no profile",
+    "adminBlockedBody": "This page is for real Supabase accounts. Go back and switch to a real account if you want to save name and account data.",
+    "fallbackTitle": "Your profile",
+    "heroBody": "Keep your account information updated. More profile fields can come later.",
+    "email": "Email",
+    "fullName": "Full name",
+    "namePlaceholder": "Write your name",
+    "createdAt": "Created",
+    "updatedAt": "Last updated",
+    "notSet": "Not set yet",
+    "saving": "Saving...",
+    "save": "Save profile"
+  },
+  "prices": {
+    "title": "Offers",
+    "subtitle": "A quick overview of items you can build meals from",
+    "heroEyebrow": "On the way",
+    "heroTitle": "The offers flow is the next major track",
+    "heroBody": "Soon this area will collect offers, stores, and inspiration next to recipes. Until then, it is a simple view for styling and testing.",
+    "useInRecipe": "Use in recipe",
+    "mock": {
+      "tomatoes": {
+        "title": "Canned tomatoes",
+        "store": "Netto",
+        "price": "8.95 kr",
+        "note": "Good for soups, sauces, and stews"
+      },
+      "pasta": {
+        "title": "Fresh pasta",
+        "store": "F\u00f8tex",
+        "price": "19.00 kr",
+        "note": "Works well for quick weeknight meals"
+      },
+      "chicken": {
+        "title": "Chicken breast",
+        "store": "Bilka",
+        "price": "42.50 kr",
+        "note": "This week's protein pick for meal prep"
+      }
     }
   },
   "common": {

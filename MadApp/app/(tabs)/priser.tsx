@@ -1,77 +1,79 @@
 import React from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
+import AccountMenuButton from "../../components/navigation/AccountMenuButton";
 import { theme } from "../../constants/theme";
-
-const offers = [
-  {
-    title: "Tomater på dåse",
-    store: "Netto",
-    price: "8,95 kr",
-    note: "God til supper, saucer og gryderetter",
-  },
-  {
-    title: "Frisk pasta",
-    store: "Føtex",
-    price: "19,00 kr",
-    note: "Passer godt til hurtige hverdagsretter",
-  },
-  {
-    title: "Kyllingebryst",
-    store: "Bilka",
-    price: "42,50 kr",
-    note: "Ugens proteinvalg til meal prep",
-  },
-];
+import { t } from "../../lib/i18n";
 
 export default function TilbudScreen() {
+  const offers = [
+    {
+      title: t("prices.mock.tomatoes.title"),
+      store: t("prices.mock.tomatoes.store"),
+      price: t("prices.mock.tomatoes.price"),
+      note: t("prices.mock.tomatoes.note"),
+    },
+    {
+      title: t("prices.mock.pasta.title"),
+      store: t("prices.mock.pasta.store"),
+      price: t("prices.mock.pasta.price"),
+      note: t("prices.mock.pasta.note"),
+    },
+    {
+      title: t("prices.mock.chicken.title"),
+      store: t("prices.mock.chicken.store"),
+      price: t("prices.mock.chicken.price"),
+      note: t("prices.mock.chicken.note"),
+    },
+  ];
+
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.header}>
-        <View style={styles.badge}>
-          <Ionicons
-            name="pricetags-outline"
-            size={20}
-            color={theme.colors.secondary.dark}
-          />
-        </View>
-        <View style={styles.headerTextWrap}>
-          <Text style={styles.title}>Tilbud</Text>
-          <Text style={styles.subtitle}>
-            Et hurtigt overblik over varer du kan bygge retter ud fra
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.heroCard}>
-        <Text style={styles.heroEyebrow}>På vej</Text>
-        <Text style={styles.heroTitle}>Tilbudsflowet bliver næste store spor</Text>
-        <Text style={styles.heroBody}>
-          Her samler vi snart tilbud, kæder og inspiration side om side med
-          opskrifterne. Indtil da har du en enkel visning til styling og test.
-        </Text>
-      </View>
-
-      {offers.map((offer) => (
-        <View key={`${offer.store}-${offer.title}`} style={styles.offerCard}>
-          <View style={styles.offerTop}>
-            <View>
-              <Text style={styles.offerStore}>{offer.store}</Text>
-              <Text style={styles.offerTitle}>{offer.title}</Text>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <View style={styles.headerBrand}>
+            <View style={styles.badge}>
+              <Ionicons
+                name="pricetags-outline"
+                size={20}
+                color={theme.colors.secondary.dark}
+              />
             </View>
-            <Text style={styles.offerPrice}>{offer.price}</Text>
+            <View style={styles.headerTextWrap}>
+              <Text style={styles.title}>{t("prices.title")}</Text>
+              <Text style={styles.subtitle}>{t("prices.subtitle")}</Text>
+            </View>
           </View>
-          <Text style={styles.offerNote}>{offer.note}</Text>
-          <TouchableOpacity style={styles.offerButton} activeOpacity={0.9}>
-            <Text style={styles.offerButtonText}>Brug i opskrift</Text>
-          </TouchableOpacity>
+          <AccountMenuButton />
         </View>
-      ))}
-    </ScrollView>
+
+        <View style={styles.heroCard}>
+          <Text style={styles.heroEyebrow}>{t("prices.heroEyebrow")}</Text>
+          <Text style={styles.heroTitle}>{t("prices.heroTitle")}</Text>
+          <Text style={styles.heroBody}>{t("prices.heroBody")}</Text>
+        </View>
+
+        {offers.map((offer) => (
+          <View key={`${offer.store}-${offer.title}`} style={styles.offerCard}>
+            <View style={styles.offerTop}>
+              <View>
+                <Text style={styles.offerStore}>{offer.store}</Text>
+                <Text style={styles.offerTitle}>{offer.title}</Text>
+              </View>
+              <Text style={styles.offerPrice}>{offer.price}</Text>
+            </View>
+            <Text style={styles.offerNote}>{offer.note}</Text>
+            <TouchableOpacity style={styles.offerButton} activeOpacity={0.9}>
+              <Text style={styles.offerButtonText}>{t("prices.useInRecipe")}</Text>
+            </TouchableOpacity>
+          </View>
+        ))}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -87,8 +89,16 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     gap: theme.spacing.sm,
     marginBottom: theme.spacing.lg,
+  },
+  headerBrand: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing.sm,
+    paddingRight: theme.spacing.md,
   },
   badge: {
     width: 40,

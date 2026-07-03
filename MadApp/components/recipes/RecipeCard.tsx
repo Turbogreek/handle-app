@@ -105,7 +105,7 @@ export default function RecipeCard({
             />
             <Text style={styles.infoPillText}>
               {recipe.prep_time_min
-                ? `${recipe.prep_time_min} min`
+                ? t("recipes.card.prepTime", { minutes: recipe.prep_time_min })
                 : t("recipes.card.noPrepTime")}
             </Text>
           </View>

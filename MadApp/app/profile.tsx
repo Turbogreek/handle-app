@@ -15,6 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import Toast from "../components/ui/Toast";
 import { theme } from "../constants/theme";
 import { useAuth } from "../lib/hooks/useAuth";
+import { t } from "../lib/i18n";
 import { supabase } from "../lib/supabase";
 
 type ProfileRow = {
@@ -73,7 +74,7 @@ export default function ProfileScreen() {
 
       if (error) {
         setToast({
-          message: "Kunne ikke hente profilen. Pr\u00f8v igen.",
+          message: t("profile.loadError"),
           type: "error",
         });
         setLoading(false);
@@ -115,7 +116,7 @@ export default function ProfileScreen() {
 
     if (error) {
       setToast({
-        message: "Kunne ikke gemme profilen. Pr\u00f8v igen.",
+        message: t("profile.saveError"),
         type: "error",
       });
       setSaving(false);
@@ -125,7 +126,7 @@ export default function ProfileScreen() {
     setProfile(data as ProfileRow);
     setFullName(data.full_name ?? "");
     setToast({
-      message: "Profilen er gemt.",
+      message: t("profile.saved"),
       type: "success",
     });
     setSaving(false);
@@ -133,12 +134,12 @@ export default function ProfileScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Profil" }} />
+      <Stack.Screen options={{ title: t("profile.title") }} />
       <View style={styles.container}>
         {loading ? (
           <View style={styles.loadingWrap}>
             <ActivityIndicator size="large" color={theme.colors.secondary.main} />
-            <Text style={styles.loadingText}>Indl\u00e6ser profil...</Text>
+            <Text style={styles.loadingText}>{t("profile.loading")}</Text>
           </View>
         ) : isAdmin ? (
           <View style={styles.centerWrap}>
@@ -148,17 +149,16 @@ export default function ProfileScreen() {
                 size={26}
                 color={theme.colors.secondary.dark}
               />
-              <Text style={styles.blockedTitle}>Lokal admin har ingen profil</Text>
+              <Text style={styles.blockedTitle}>{t("profile.adminBlockedTitle")}</Text>
               <Text style={styles.blockedBody}>
-                Denne side bruges til rigtige Supabase-konti. G\u00e5 tilbage og skift
-                til en rigtig konto, hvis du vil gemme navn og kontodata.
+                {t("profile.adminBlockedBody")}
               </Text>
               <TouchableOpacity
                 style={styles.primaryButton}
                 onPress={() => router.back()}
                 activeOpacity={0.9}
               >
-                <Text style={styles.primaryButtonText}>Tilbage</Text>
+                <Text style={styles.primaryButtonText}>{t("common.back")}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -181,40 +181,43 @@ export default function ProfileScreen() {
                   />
                 </View>
                 <Text style={styles.heroTitle}>
-                  {fullName.trim() || user?.email || "Din profil"}
+                  {fullName.trim() || user?.email || t("profile.fallbackTitle")}
                 </Text>
                 <Text style={styles.heroBody}>
-                  Hold dine kontooplysninger opdateret. Flere profilfelter kan
-                  komme senere.
+                  {t("profile.heroBody")}
                 </Text>
               </View>
 
               <View style={styles.card}>
-                <Text style={styles.label}>Email</Text>
+                <Text style={styles.label}>{t("profile.email")}</Text>
                 <View style={styles.readonlyField}>
                   <Text style={styles.readonlyText}>{user?.email ?? "-"}</Text>
                 </View>
 
-                <Text style={styles.label}>Fulde navn</Text>
+                <Text style={styles.label}>{t("profile.fullName")}</Text>
                 <TextInput
                   value={fullName}
                   onChangeText={setFullName}
-                  placeholder="Skriv dit navn"
+                  placeholder={t("profile.namePlaceholder")}
                   placeholderTextColor={theme.colors.neutral[400]}
                   style={styles.input}
                 />
 
-                <Text style={styles.label}>Oprettet</Text>
+                <Text style={styles.label}>{t("profile.createdAt")}</Text>
                 <View style={styles.readonlyField}>
                   <Text style={styles.readonlyText}>
-                    {profile?.created_at ? formatDate(profile.created_at) : "Ikke sat endnu"}
+                    {profile?.created_at
+                      ? formatDate(profile.created_at)
+                      : t("profile.notSet")}
                   </Text>
                 </View>
 
-                <Text style={styles.label}>Sidst opdateret</Text>
+                <Text style={styles.label}>{t("profile.updatedAt")}</Text>
                 <View style={styles.readonlyField}>
                   <Text style={styles.readonlyText}>
-                    {profile?.updated_at ? formatDate(profile.updated_at) : "Ikke sat endnu"}
+                    {profile?.updated_at
+                      ? formatDate(profile.updated_at)
+                      : t("profile.notSet")}
                   </Text>
                 </View>
 
@@ -225,7 +228,7 @@ export default function ProfileScreen() {
                   activeOpacity={0.9}
                 >
                   <Text style={styles.primaryButtonText}>
-                    {saving ? "Gemmer..." : "Gem profil"}
+                    {saving ? t("profile.saving") : t("profile.save")}
                   </Text>
                 </TouchableOpacity>
 
@@ -237,7 +240,7 @@ export default function ProfileScreen() {
                   }}
                   activeOpacity={0.85}
                 >
-                  <Text style={styles.secondaryButtonText}>Log ud</Text>
+                  <Text style={styles.secondaryButtonText}>{t("recipes.admin.logout")}</Text>
                 </TouchableOpacity>
               </View>
             </ScrollView>

@@ -2,85 +2,71 @@
 
 ## Read First
 
-- Start with `AGENTS.md`, then `PROJECT_STATUS.md`, `NEXT_STEPS.md`, and `ROADMAP.md`.
-- Do not load the whole repo unless the task requires it.
-- For Expo/React Native code changes, check Expo SDK 56 docs first.
-- Do not start Expo unless the user asks.
-- Run `npm exec tsc -- --noEmit` after code changes.
+Start with:
 
-## Latest Session Summary
+1. `AGENTS.md`
+2. `PROJECT_STATUS.md`
+3. `NEXT_STEPS.md`
+4. `ROADMAP.md`
+5. `PHASE3_SMOKE_TEST.md`
+6. `package.json`
 
-- Read-only Supabase check found Oliver's public recipe `agurk` ready for the
-  remaining Opdag smoke test.
-- User removed bookmark and liked `agurk`; Supabase confirms `is_saved = false`,
-  `is_starred = true`, and `recipes.like_count = 1`.
-- User confirms liked-only `agurk` does not appear in `Opskrifter`.
-- User confirms bookmark + like removal makes `agurk` disappear from `Opskrifter`.
-- Latest Supabase check confirms `agurk` is clean again: `like_count = 0` and
-  no saved/liked row for `test@example.com`.
-- Tightened `Opskrifter` membership so legacy `is_pinned` alone no longer pulls
-  public recipes into the recipe book.
-- Bookmark/like sync now uses silent background refetches, so button taps should
-  no longer make the whole list/detail page reload visually.
-- `Opskrifter` and `Opdag` now keep existing cards visible during refresh/search
-  loading instead of swapping to skeletons.
-- `Opskrifter` and `Opdag` now show a compact retry banner when recipe loading
-  fails instead of silently looking empty.
-- Cleaned the remaining visible mojibake in the recipe tabs; mojibake search
-  finds no matches in app/components/lib/locales source.
-- Moved the main visible `Opskrifter` and `Opdag` tab copy into `locales/da.json`
-  and `locales/en.json`.
-- Moved `RecipeCard` fallback copy into locale files and verified interpolation
-  with `2 portioner`.
-- TypeScript passed after the change.
+Do not load the whole repo unless the task requires it.
 
-## Current Test Users
+## Latest Work
 
-- Real user: Oliver's account exists in Supabase.
-- Test user:
-  - email: `test@example.com`
-  - password: `test`
-  - profile name: `test`
+- Started Phase 4 Standardopskrifter foundation.
+- Added `Standard` recipe-book filter support, hidden until standard recipes exist.
+- Added `useHasStandardRecipes` to check standard recipe availability.
+- Confirmed Supabase currently has `0` standard recipes.
+- Confirmed `recipes` has RLS, authenticated SELECT grant, and standard-read policy.
+- Added migration `20260703095800_read_only_standard_recipes.sql`.
+- Applied the policy tightening live via Supabase MCP.
+- Rollback smoke test confirmed authenticated users can read standard recipes but cannot update/delete recipe, ingredient, step, or tag rows.
+- Latest code check passed:
+  - `npm exec tsc -- --noEmit`
+- Advisor notes after the change:
+  - Security: leaked password protection disabled.
+  - Performance: unused indexes and multiple permissive profile SELECT policies.
 
-## Current Live Data Note
+## Previous Work
 
-Latest read-only check found this marketplace state:
+- Added shared account/profile menu in `components/navigation/AccountMenuButton.tsx`.
+- Added account icon to `Opskrifter`, `Opdag`, and `Tilbud`.
+- Hid the previous create tab entry.
+- Added floating create button only in `Opskrifter`.
+- Adjusted `Opskrifter` list reset so the screen should start at top when returning from other tabs and when filters change.
+- `Opskrifter` FlashList uses a reset key based on filter/search/tag/sort.
+- Filter/tag/sort changes call `scrollToTop` immediately.
+- Tab focus briefly hides the list while forcing top reset to avoid showing an old scroll position.
+- Final code checks passed:
+  - `npm exec tsc -- --noEmit`
+  - `git diff --check` for touched UI files
 
-- 2 auth users.
-- 3 recipes.
-- 2 public recipes.
-- 1 saved/bookmarked row.
-- 1 liked row.
-- total `recipes.like_count = 1`.
+## Current Device Feedback
 
-Relevant current path: Oliver owns public recipe `agurk`; `test@example.com`
-has no saved/liked row for it after cleanup. One other saved/liked row still
-exists elsewhere in live data, so the database is not globally empty.
+- Floating create button appears only in `Opskrifter`.
+- Bookmark-from-`Opdag` top reset started working after changes.
+- Filter switching still needed tuning; latest code uses reset key without recipe ids to reduce loading/remount feel.
+- Next chat should ask the user to verify this latest device feel before starting a new product track.
 
-## Important Implementation Notes
+## Test Users
 
-- `saved_recipes.is_saved` means bookmark.
-- `saved_recipes.is_starred` means heart/like.
-- `recipes.like_count` is maintained from starred rows by database trigger.
-- Pinning still exists in schema/hook but is intentionally not exposed in `Opskrifter`.
-- Liked-only public recipes must not appear in normal `Opskrifter`.
-- Public recipes can appear in `Opskrifter` only when bookmarked/saved.
-  `is_pinned` is not a recipe-book inclusion path anymore.
-- Local admin recipe CRUD is AsyncStorage-backed and local-only.
-- Local admin can use manual image URL fallback for development.
+- Real user: Oliver.
+- Test user: `test@example.com` / `test`.
 
-## Tooling Notes
+## Tooling
 
-- Normal typecheck command:
+Normal typecheck:
 
 ```powershell
 npm exec tsc -- --noEmit
 ```
 
-- If PATH is broken, use bundled Node:
+Fallback if Node/npm is missing from PATH:
 
 ```powershell
 C:\Users\ot\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe .\node_modules\typescript\bin\tsc --noEmit
 ```
 
-- Supabase CLI and `psql` may not be in PATH; use Supabase MCP when available.
+Use Supabase MCP/connector for Supabase/Auth/RLS/Storage/database work when possible.

@@ -22,6 +22,7 @@ import {
   updateRecipe,
 } from "../../../lib/hooks/useRecipeMutations";
 import { useRecipe } from "../../../lib/hooks/useRecipes";
+import { t } from "../../../lib/i18n";
 import type { RecipeFormData } from "../../../lib/schemas/recipe.schema";
 
 type ToastState = {
@@ -41,13 +42,13 @@ export default function EditRecipeScreen() {
 
   const modeNotice = isAdmin
     ? {
-        title: "Admin-test redigerer lokalt",
-        body: "Ændringer og billeder opdateres kun på denne enhed i udviklingsflowet.",
+        title: t("recipes.edit.adminNoticeTitle"),
+        body: t("recipes.edit.adminNoticeBody"),
       }
     : isSupabaseUser
       ? {
-          title: "Redigerer din gemte opskrift",
-          body: "Ændringer gemmes i Supabase. Hvis du skifter eller fjerner billedet, rydder appen det gamle uploadede billede op bagefter.",
+          title: t("recipes.edit.accountNoticeTitle"),
+          body: t("recipes.edit.accountNoticeBody"),
         }
       : undefined;
 
@@ -96,7 +97,7 @@ export default function EditRecipeScreen() {
 
     if (!user) {
       setToast({
-        message: "Du skal være logget ind for at gemme ændringer.",
+        message: t("recipes.edit.loginRequiredSave"),
         type: "error",
       });
       return;
@@ -109,7 +110,7 @@ export default function EditRecipeScreen() {
       router.back();
     } catch {
       setToast({
-        message: "Kunne ikke gemme ændringerne eller billedet. Prøv igen.",
+        message: t("recipes.edit.saveError"),
         type: "error",
       });
     } finally {
@@ -124,7 +125,7 @@ export default function EditRecipeScreen() {
 
     if (!user) {
       setToast({
-        message: "Du skal være logget ind for at slette opskriften.",
+        message: t("recipes.edit.loginRequiredDelete"),
         type: "error",
       });
       return;
@@ -137,7 +138,7 @@ export default function EditRecipeScreen() {
       router.replace("/");
     } catch {
       setToast({
-        message: "Kunne ikke slette opskriften. Prøv igen.",
+        message: t("recipes.edit.deleteError"),
         type: "error",
       });
     } finally {
@@ -149,7 +150,7 @@ export default function EditRecipeScreen() {
     <>
       <Stack.Screen
         options={{
-          title: "Rediger opskrift",
+          title: t("recipes.edit.title"),
           headerRight: () =>
             canEditRecipe ? (
               <TouchableOpacity
@@ -173,7 +174,7 @@ export default function EditRecipeScreen() {
           {loading || !recipe ? (
             <View style={styles.loadingWrap}>
               <ActivityIndicator size="large" color={theme.colors.primary.main} />
-              <Text style={styles.loadingText}>Indlæser opskrift...</Text>
+              <Text style={styles.loadingText}>{t("recipes.edit.loading")}</Text>
             </View>
           ) : !canEditRecipe ? (
             <View style={styles.blockedWrap}>
@@ -184,18 +185,17 @@ export default function EditRecipeScreen() {
                   color={theme.colors.secondary.dark}
                 />
                 <Text style={styles.blockedTitle}>
-                  Du kan ikke redigere denne opskrift
+                  {t("recipes.edit.blockedTitle")}
                 </Text>
                 <Text style={styles.blockedBody}>
-                  Kun ejeren af opskriften kan ændre eller slette den. Gå tilbage
-                  til opskriften eller opret din egen version.
+                  {t("recipes.edit.blockedBody")}
                 </Text>
                 <TouchableOpacity
                   style={styles.blockedButton}
                   onPress={() => router.back()}
                   activeOpacity={0.9}
                 >
-                  <Text style={styles.blockedButtonText}>Tilbage</Text>
+                  <Text style={styles.blockedButtonText}>{t("common.back")}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -209,13 +209,11 @@ export default function EditRecipeScreen() {
                 initialData={initialData}
                 onSubmit={handleSubmit}
                 isLoading={isLoading}
-                submitLabel="Gem ændringer"
+                submitLabel={t("recipes.edit.submit")}
                 manualImageUrlEnabled={isAdmin}
-                manualImageUrlHint="Brug et billedlink som udviklingsfallback, hvis emulatorens Galleri afbryder Expo-sessionen."
+                manualImageUrlHint={t("recipes.edit.manualImageHint")}
                 imageHelpText={
-                  recipe.image_url
-                    ? "Lad billedet være urørt for at beholde det. Tryk på Fjern, hvis billedet skal slettes, når du gemmer."
-                    : undefined
+                  recipe.image_url ? t("recipes.edit.imageHelp") : undefined
                 }
                 modeNotice={modeNotice}
               />
@@ -236,11 +234,8 @@ export default function EditRecipeScreen() {
             onPress={() => setDeleteConfirmOpen(false)}
           >
             <Pressable style={styles.confirmCard} onPress={() => undefined}>
-              <Text style={styles.confirmTitle}>Slet opskrift?</Text>
-              <Text style={styles.confirmBody}>
-                Opskriften og eventuelt tilknyttet billede bliver fjernet. Denne
-                handling kan ikke fortrydes.
-              </Text>
+              <Text style={styles.confirmTitle}>{t("recipes.edit.deleteTitle")}</Text>
+              <Text style={styles.confirmBody}>{t("recipes.edit.deleteBody")}</Text>
 
               <TouchableOpacity
                 style={[
@@ -255,7 +250,9 @@ export default function EditRecipeScreen() {
                 activeOpacity={0.9}
               >
                 <Text style={styles.confirmDeleteButtonText}>
-                  {isLoading ? "Sletter..." : "Ja, slet opskrift"}
+                  {isLoading
+                    ? t("recipes.edit.deleting")
+                    : t("recipes.edit.confirmDelete")}
                 </Text>
               </TouchableOpacity>
 
@@ -264,7 +261,9 @@ export default function EditRecipeScreen() {
                 onPress={() => setDeleteConfirmOpen(false)}
                 activeOpacity={0.85}
               >
-                <Text style={styles.confirmCancelButtonText}>Annuller</Text>
+                <Text style={styles.confirmCancelButtonText}>
+                  {t("common.cancel")}
+                </Text>
               </TouchableOpacity>
             </Pressable>
           </Pressable>

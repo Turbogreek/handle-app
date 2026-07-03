@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "../../constants/theme";
+import { t } from "../../lib/i18n";
 import type { RecipeFormData } from "../../lib/schemas/recipe.schema";
 
 type StepItem = RecipeFormData["steps"][number];
@@ -90,7 +91,7 @@ export default function StepsEditor({ value, onChange }: Props) {
                 <TextInput
                   value={item.description}
                   onChangeText={(text) => updateItem(index, "description", text)}
-                  placeholder="Beskriv hvad der skal ske i dette trin"
+                  placeholder={t("recipes.steps.descriptionPlaceholder")}
                   placeholderTextColor={theme.colors.neutral[400]}
                   multiline
                   style={styles.textArea}
@@ -109,12 +110,18 @@ export default function StepsEditor({ value, onChange }: Props) {
                       size={16}
                       color={theme.colors.secondary.dark}
                     />
-                    <Text style={styles.timerToggleText}>Timer</Text>
+                    <Text style={styles.timerToggleText}>
+                      {t("recipes.steps.timer")}
+                    </Text>
                   </TouchableOpacity>
 
                   {timerMinutes > 0 ? (
                     <View style={styles.timerBadge}>
-                      <Text style={styles.timerBadgeText}>⏱ {timerMinutes} min</Text>
+                      <Text style={styles.timerBadgeText}>
+                        {t("recipes.steps.timerMinutes", {
+                          minutes: timerMinutes,
+                        })}
+                      </Text>
                     </View>
                   ) : null}
                 </View>
@@ -139,7 +146,9 @@ export default function StepsEditor({ value, onChange }: Props) {
                               active ? styles.timerOptionTextActive : null,
                             ]}
                           >
-                            {minutes === 0 ? "Ingen" : `${minutes} min`}
+                            {minutes === 0
+                              ? t("recipes.steps.noTimer")
+                              : t("recipes.steps.timerMinutes", { minutes })}
                           </Text>
                         </TouchableOpacity>
                       );
@@ -171,9 +180,13 @@ export default function StepsEditor({ value, onChange }: Props) {
         disabled={items.length >= 30}
       >
         <Ionicons name="add" size={18} color={theme.colors.secondary.dark} />
-        <Text style={styles.addButtonText}>Tilføj trin</Text>
+        <Text style={styles.addButtonText}>
+          {t("recipes.steps.add")}
+        </Text>
       </TouchableOpacity>
-      <Text style={styles.helperText}>{items.length}/30 trin</Text>
+      <Text style={styles.helperText}>
+        {t("recipes.steps.counter", { count: items.length })}
+      </Text>
     </View>
   );
 }

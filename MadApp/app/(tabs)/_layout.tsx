@@ -1,8 +1,9 @@
 import React from "react";
-import { Tabs, useRouter } from "expo-router";
+import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { theme } from "../../constants/theme";
+import { t } from "../../lib/i18n";
 
 function TabLabel({
   label,
@@ -18,19 +19,7 @@ function TabLabel({
   );
 }
 
-function CreateButton({ onPress }: { onPress: () => void }) {
-  return (
-    <View style={styles.createWrap}>
-      <Pressable style={styles.createButton} onPress={onPress}>
-        <Ionicons name="add" size={28} color="#fff" />
-      </Pressable>
-    </View>
-  );
-}
-
 export default function TabsLayout() {
-  const router = useRouter();
-
   return (
     <Tabs
       screenOptions={{
@@ -45,7 +34,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Opskrifter",
+          title: t("tabs.recipes"),
           tabBarIcon: ({ color, focused }) => (
             <View style={styles.tabItem}>
               <Ionicons
@@ -53,7 +42,7 @@ export default function TabsLayout() {
                 size={22}
                 color={color}
               />
-              <TabLabel label="Opskrifter" focused={focused} />
+              <TabLabel label={t("tabs.recipes")} focused={focused} />
             </View>
           ),
         }}
@@ -61,7 +50,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="opdag"
         options={{
-          title: "Opdag",
+          title: t("tabs.discover"),
           tabBarIcon: ({ color, focused }) => (
             <View style={styles.tabItem}>
               <Ionicons
@@ -69,7 +58,7 @@ export default function TabsLayout() {
                 size={22}
                 color={color}
               />
-              <TabLabel label="Opdag" focused={focused} />
+              <TabLabel label={t("tabs.discover")} focused={focused} />
             </View>
           ),
         }}
@@ -77,9 +66,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="community"
         options={{
-          tabBarButton: () => (
-            <CreateButton onPress={() => router.push("/recipes/create")} />
-          ),
+          href: null,
         }}
       />
       <Tabs.Screen
@@ -91,7 +78,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="priser"
         options={{
-          title: "Tilbud",
+          title: t("tabs.offers"),
           tabBarIcon: ({ color, focused }) => (
             <View style={styles.tabItem}>
               <Ionicons
@@ -99,7 +86,7 @@ export default function TabsLayout() {
                 size={22}
                 color={color}
               />
-              <TabLabel label="Tilbud" focused={focused} />
+              <TabLabel label={t("tabs.offers")} focused={focused} />
             </View>
           ),
         }}
@@ -136,21 +123,5 @@ const styles = StyleSheet.create({
   },
   tabLabelActive: {
     color: theme.colors.secondary.main,
-  },
-  createWrap: {
-    top: -20,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  createButton: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: theme.colors.secondary.main,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 5,
-    borderColor: theme.colors.neutral[50],
-    ...theme.shadows.md,
   },
 });

@@ -4,9 +4,9 @@
 
 - Navn: MadApp
 - Stack: Expo SDK 56, React Native, TypeScript, Expo Router, Supabase
-- Sprog: dansk-first
+- UI-sprog: dansk
 
-## Vigtige Mapper
+## Vigtige Filer
 
 ```text
 MadApp/
@@ -17,17 +17,19 @@ MadApp/
       login.tsx
       register.tsx
     (tabs)/
-      _layout.tsx
-      index.tsx       # Opskrifter
-      opdag.tsx       # Public discovery
-      priser.tsx      # Offers/prices placeholder
-      lager.tsx       # Pantry placeholder
-      community.tsx   # Legacy/placeholder
+      _layout.tsx      # bottom tabs
+      index.tsx        # Opskrifter
+      opdag.tsx        # Opdag
+      priser.tsx       # Tilbud
+      lager.tsx        # skjult placeholder
+      community.tsx    # skjult legacy placeholder
     recipes/
       create.tsx
       [id].tsx
       [id]/edit.tsx
   components/
+    navigation/
+      AccountMenuButton.tsx
     recipes/
       RecipeCard.tsx
       RecipeForm.tsx
@@ -61,31 +63,16 @@ MadApp/
 
 ## Navigation
 
-- `Opskrifter`: personal recipe book.
+- `Opskrifter`: recipe book, filters `Alle`, `Mine`, `Gemte`; `Standard` appears when standard recipes exist.
 - `Opdag`: public recipes from other users.
-- Center create action: create recipe.
-- `Tilbud`: future prices/offers area.
-
-## Environment
-
-`.env` should contain:
-
-```env
-EXPO_PUBLIC_SUPABASE_URL=https://yqjcixdvfpdxerdusalj.supabase.co
-EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
-```
-
-Legacy fallback still supported:
-
-```env
-EXPO_PUBLIC_SUPABASE_ANON_KEY=...
-```
+- `Tilbud`: placeholder for prices/offers.
+- Floating create button is only in `Opskrifter`.
+- Account icon is shared across visible tabs.
 
 ## Commands
 
 ```powershell
-npm run start
 npm exec tsc -- --noEmit
 ```
 
-Do not start the dev server unless the user asks.
+Do not start Expo unless the user asks.

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { t } from "../i18n";
 
 export const recipeImageSchema = z.object({
   uri: z.string().min(1),
@@ -9,23 +10,23 @@ export const recipeImageSchema = z.object({
 export const recipeSchema = z.object({
   title: z
     .string()
-    .min(2, "Titlen skal være mindst 2 tegn")
-    .max(100, "Titlen må højst være 100 tegn"),
+    .min(2, t("recipes.validation.titleMin"))
+    .max(100, t("recipes.validation.titleMax")),
   description: z
     .string()
-    .max(500, "Beskrivelsen må højst være 500 tegn")
+    .max(500, t("recipes.validation.descriptionMax"))
     .optional(),
   image: recipeImageSchema.optional(),
   is_public: z.boolean().optional(),
   prep_time_min: z
     .number()
-    .positive("Tilberedningstid skal være et positivt tal")
+    .positive(t("recipes.validation.prepTimePositive"))
     .optional(),
   servings: z
     .number()
-    .int("Portioner skal være et helt tal")
-    .min(1, "Der skal være mindst 1 portion")
-    .max(100, "Der må højst være 100 portioner"),
+    .int(t("recipes.validation.servingsInt"))
+    .min(1, t("recipes.validation.servingsMin"))
+    .max(100, t("recipes.validation.servingsMax")),
   ingredients: z
     .array(
       z.object({
@@ -42,7 +43,7 @@ export const recipeSchema = z.object({
       if (!hasIngredient) {
         context.addIssue({
           code: "custom",
-          message: "Tilføj mindst én ingrediens",
+          message: t("recipes.validation.ingredientsMin"),
         });
       }
     }),
@@ -59,11 +60,11 @@ export const recipeSchema = z.object({
       if (!hasStep) {
         context.addIssue({
           code: "custom",
-          message: "Tilføj mindst ét trin",
+          message: t("recipes.validation.stepsMin"),
         });
       }
     }),
-  tags: z.array(z.string()).max(10, "Du kan højst tilføje 10 tags"),
+  tags: z.array(z.string()).max(10, t("recipes.validation.tagsMax")),
 });
 
 export type RecipeFormData = z.infer<typeof recipeSchema>;

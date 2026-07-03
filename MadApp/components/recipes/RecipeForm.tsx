@@ -16,6 +16,7 @@ import {
 import { MaterialIcons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { theme } from "../../constants/theme";
+import { t } from "../../lib/i18n";
 import {
   recipeSchema,
   type RecipeFormData,
@@ -63,7 +64,7 @@ export default function RecipeForm({
   initialData,
   onSubmit,
   isLoading,
-  submitLabel = "Gem opskrift",
+  submitLabel = t("recipes.form.defaultSubmit"),
   manualImageUrlEnabled = false,
   manualImageUrlHint,
   imageHelpText,
@@ -230,7 +231,7 @@ export default function RecipeForm({
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!permission.granted) {
-      setImageError("Giv adgang til billeder for at tilføje et foto.");
+      setImageError(t("recipes.form.imagePermissionError"));
       return;
     }
 
@@ -250,7 +251,7 @@ export default function RecipeForm({
 
       if (!canRetryWithLegacy) {
         setIsPickingImage(false);
-        setImageError("Kunne ikke åbne dit billedbibliotek. Prøv igen.");
+        setImageError(t("recipes.form.imageLibraryError"));
         return;
       }
 
@@ -259,7 +260,7 @@ export default function RecipeForm({
       } catch {
         setIsPickingImage(false);
         setImageError(
-          "Kunne ikke åbne billedvælgeren på denne Android-enhed. Prøv på en fysisk enhed eller en emulator med Galleri eller Google Fotos.",
+          t("recipes.form.imagePickerUnavailable"),
         );
         return;
       }
@@ -293,7 +294,7 @@ export default function RecipeForm({
     const cleaned = manualImageUrl.trim();
 
     if (!/^https?:\/\//i.test(cleaned)) {
-      setImageError("Indsæt et gyldigt billedlink, der starter med http eller https.");
+      setImageError(t("recipes.form.invalidManualImageUrl"));
       return;
     }
 
@@ -370,7 +371,9 @@ export default function RecipeForm({
                 activeOpacity={0.9}
               >
                 <MaterialIcons name="photo-library" size={16} color="#fff" />
-                <Text style={styles.previewActionText}>Skift billede</Text>
+                <Text style={styles.previewActionText}>
+                  {t("recipes.form.changeImage")}
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.previewAction, styles.previewActionSecondary]}
@@ -378,7 +381,7 @@ export default function RecipeForm({
                 activeOpacity={0.9}
               >
                 <MaterialIcons name="close" size={16} color="#fff" />
-                <Text style={styles.previewActionText}>Fjern</Text>
+                <Text style={styles.previewActionText}>{t("recipes.form.removeImage")}</Text>
               </TouchableOpacity>
             </View>
           </>
@@ -391,9 +394,9 @@ export default function RecipeForm({
                 color={theme.colors.secondary.dark}
               />
             </View>
-            <Text style={styles.imageTitle}>Tilføj billede</Text>
+            <Text style={styles.imageTitle}>{t("recipes.form.addImageTitle")}</Text>
             <Text style={styles.imageBody}>
-              Vælg et billede til opskriften fra dit bibliotek.
+              {t("recipes.form.addImageBody")}
             </Text>
           </>
         )}
@@ -403,13 +406,13 @@ export default function RecipeForm({
         <Text style={styles.helperText}>{imageHelpText}</Text>
       ) : null}
       {isPickingImage ? (
-        <Text style={styles.helperText}>Henter valgt billede...</Text>
+        <Text style={styles.helperText}>{t("recipes.form.pickingImage")}</Text>
       ) : imageValue ? (
-        <Text style={styles.helperText}>Valgt billede er klar til gemning.</Text>
+        <Text style={styles.helperText}>{t("recipes.form.imageReady")}</Text>
       ) : null}
       {manualImageUrlEnabled ? (
         <View style={styles.manualImageCard}>
-          <Text style={styles.label}>Billedlink til test</Text>
+          <Text style={styles.label}>{t("recipes.form.manualImageLabel")}</Text>
           <TextInput
             value={manualImageUrl}
             onChangeText={setManualImageUrl}
@@ -421,20 +424,22 @@ export default function RecipeForm({
           />
           <Text style={styles.helperText}>
             {manualImageUrlHint ??
-              "Brug et direkte billedlink som emulator-fallback under udvikling."}
+              t("recipes.form.manualImageHint")}
           </Text>
           <TouchableOpacity
             style={styles.secondaryActionButton}
             onPress={applyManualImageUrl}
             activeOpacity={0.9}
           >
-            <Text style={styles.secondaryActionButtonText}>Brug billedlink</Text>
+            <Text style={styles.secondaryActionButtonText}>
+              {t("recipes.form.applyManualImage")}
+            </Text>
           </TouchableOpacity>
         </View>
       ) : null}
 
       <View style={styles.fieldGroup}>
-        <Text style={styles.label}>Titel</Text>
+        <Text style={styles.label}>{t("recipes.form.titleLabel")}</Text>
         <Controller
           control={control}
           name="title"
@@ -442,7 +447,7 @@ export default function RecipeForm({
             <TextInput
               value={value}
               onChangeText={onChange}
-              placeholder="Fx Cremet tomatsuppe"
+              placeholder={t("recipes.form.titlePlaceholder")}
               placeholderTextColor={theme.colors.neutral[400]}
               style={[styles.input, errors.title ? styles.inputError : null]}
             />
@@ -453,7 +458,7 @@ export default function RecipeForm({
 
       <View style={styles.fieldGroup}>
         <View style={styles.labelRow}>
-          <Text style={styles.label}>Beskrivelse</Text>
+          <Text style={styles.label}>{t("recipes.form.descriptionLabel")}</Text>
           <Text style={styles.helperText}>{descriptionValue.length}/500</Text>
         </View>
         <Controller
@@ -463,7 +468,7 @@ export default function RecipeForm({
             <TextInput
               value={value ?? ""}
               onChangeText={onChange}
-              placeholder="Kort beskrivelse af retten, smag og servering"
+              placeholder={t("recipes.form.descriptionPlaceholder")}
               placeholderTextColor={theme.colors.neutral[400]}
               multiline
               numberOfLines={4}
@@ -483,7 +488,7 @@ export default function RecipeForm({
 
       <View style={styles.row}>
         <View style={[styles.fieldGroup, styles.rowField]}>
-          <Text style={styles.label}>Tilberedningstid</Text>
+          <Text style={styles.label}>{t("recipes.form.prepTimeLabel")}</Text>
           <Controller
             control={control}
             name="prep_time_min"
@@ -500,14 +505,14 @@ export default function RecipeForm({
               />
             )}
           />
-          <Text style={styles.helperText}>minutter</Text>
+          <Text style={styles.helperText}>{t("recipes.form.minutesHelper")}</Text>
           {errors.prep_time_min ? (
             <Text style={styles.errorText}>{errors.prep_time_min.message}</Text>
           ) : null}
         </View>
 
         <View style={[styles.fieldGroup, styles.rowField]}>
-          <Text style={styles.label}>Portioner</Text>
+          <Text style={styles.label}>{t("recipes.form.servingsLabel")}</Text>
           <Controller
             control={control}
             name="servings"
@@ -524,7 +529,7 @@ export default function RecipeForm({
               />
             )}
           />
-          <Text style={styles.helperText}>antal personer</Text>
+          <Text style={styles.helperText}>{t("recipes.form.servingsHelper")}</Text>
           {errors.servings ? (
             <Text style={styles.errorText}>{errors.servings.message}</Text>
           ) : null}
@@ -532,17 +537,17 @@ export default function RecipeForm({
       </View>
 
       <View style={styles.fieldGroup}>
-        <Text style={styles.label}>Tags</Text>
+        <Text style={styles.label}>{t("recipes.form.tagsLabel")}</Text>
         <TextInput
           value={tagInput}
           onChangeText={handleTagChange}
           onSubmitEditing={() => addTag(tagInput)}
-          placeholder="Skriv et tag og tryk enter"
+          placeholder={t("recipes.form.tagsPlaceholder")}
           placeholderTextColor={theme.colors.neutral[400]}
           style={[styles.input, errors.tags ? styles.inputError : null]}
         />
         <Text style={styles.helperText}>
-          Fx hurtig, vegetarisk eller hverdagsmad
+          {t("recipes.form.tagsHelper")}
         </Text>
         {tags.length > 0 ? (
           <View style={styles.tagWrap}>
@@ -572,9 +577,9 @@ export default function RecipeForm({
         render={({ field: { onChange, value } }) => (
           <View style={styles.publishCard}>
             <View style={styles.publishTextWrap}>
-              <Text style={styles.publishTitle}>Del i Opdag</Text>
+              <Text style={styles.publishTitle}>{t("recipes.form.publishTitle")}</Text>
               <Text style={styles.publishBody}>
-                Offentlige opskrifter kan ses, gemmes og likes af andre brugere.
+                {t("recipes.form.publishBody")}
               </Text>
             </View>
             <Switch
@@ -591,7 +596,7 @@ export default function RecipeForm({
       />
 
       <View style={styles.divider} />
-      <Text style={styles.sectionTitle}>Ingredienser</Text>
+      <Text style={styles.sectionTitle}>{t("recipes.form.ingredientsTitle")}</Text>
       <Controller
         control={control}
         name="ingredients"
@@ -604,7 +609,7 @@ export default function RecipeForm({
       ) : null}
 
       <View style={styles.divider} />
-      <Text style={styles.sectionTitle}>Fremgangsmåde</Text>
+      <Text style={styles.sectionTitle}>{t("recipes.form.stepsTitle")}</Text>
       <Controller
         control={control}
         name="steps"
@@ -623,7 +628,7 @@ export default function RecipeForm({
         activeOpacity={0.9}
       >
         <Text style={styles.submitButtonText}>
-          {isLoading ? "Gemmer..." : submitLabel}
+          {isLoading ? t("recipes.form.saving") : submitLabel}
         </Text>
       </TouchableOpacity>
     </View>

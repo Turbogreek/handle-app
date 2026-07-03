@@ -20,7 +20,7 @@ type UseRecipesOptions = {
   onlySaved?: boolean;
   publicOnly?: boolean;
   excludeOwn?: boolean;
-  savedFilter?: "all" | "mine" | "saved" | "pinned" | "starred";
+  savedFilter?: "all" | "mine" | "saved" | "standard" | "pinned" | "starred";
   sortBy?: "newest" | "oldest" | "name_az" | "shortest_prep";
 };
 
@@ -84,6 +84,10 @@ export function useRecipes(options?: UseRecipesOptions) {
 
             if (activeSavedFilter === "saved") {
               return !!recipe.saved?.is_saved;
+            }
+
+            if (activeSavedFilter === "standard") {
+              return recipe.is_standard;
             }
 
             if (activeSavedFilter === "pinned") {
@@ -214,6 +218,10 @@ export function useRecipes(options?: UseRecipesOptions) {
         q = q.eq("user_id", userId);
       }
 
+      if (activeSavedFilter === "standard") {
+        q = q.eq("is_standard", true);
+      }
+
       if (options?.publicOnly) {
         q = q.eq("is_public", true);
       }
@@ -304,6 +312,7 @@ export function useRecipes(options?: UseRecipesOptions) {
           }
 
           if (activeSavedFilter === "saved") return !!recipe.saved?.is_saved;
+          if (activeSavedFilter === "standard") return recipe.is_standard;
           if (activeSavedFilter === "pinned") return !!recipe.saved?.is_pinned;
           if (activeSavedFilter === "starred")
             return !!recipe.saved?.is_starred;
@@ -468,4 +477,61 @@ export function useRecipe(id: string) {
 
 export function useMyRecipes() {
   return useRecipes({ savedFilter: "mine" });
+}
+
+export function useHasStandardRecipes() {
+  const { user, loading: authLoading } = useAuth();
+  const isMounted = useRef(true);
+  const [hasStandardRecipes, setHasStandardRecipes] = useState(false);
+
+  const fetchHasStandardRecipes = useCallback(async () => {
+    try {
+      if (user?.id === "admin") {
+        const localRecipes = await listLocalAdminRecipes();
+        if (isMounted.current) {
+          setHasStandardRecipes(localRecipes.some((recipe) => recipe.is_standard));
+        }
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("recipes")
+        .select("id")
+        .eq("is_standard", true)
+        .limit(1);
+
+      if (error) {
+        throw error;
+      }
+
+      if (isMounted.current) {
+        setHasStandardRecipes((data ?? []).length > 0);
+      }
+    } catch {
+      if (isMounted.current) {
+        setHasStandardRecipes(false);
+      }
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    isMounted.current = true;
+    if (!authLoading) {
+      fetchHasStandardRecipes();
+    }
+
+    return () => {
+      isMounted.current = false;
+    };
+  }, [authLoading, fetchHasStandardRecipes]);
+
+  useEffect(() => {
+    if (authLoading) {
+      return;
+    }
+
+    return subscribeToRecipeSync(fetchHasStandardRecipes);
+  }, [authLoading, fetchHasStandardRecipes]);
+
+  return hasStandardRecipes;
 }

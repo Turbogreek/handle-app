@@ -1,71 +1,80 @@
 # New Chat Prompt
 
-Copy this into a new chat:
+Copy this into a fresh chat:
 
 ```text
-Du skal fortsætte udviklingen af min danske Expo/React Native/Supabase app "MadApp".
+Du skal fortsaette udviklingen af min danske Expo/React Native/Supabase app "MadApp".
 
-Projektet ligger her:
+Projekt:
 C:\Users\ot\Desktop\handle-app-main\MadApp
 
-Vigtigt: Tag ikke hele projektet i context på én gang. Start kun med at læse:
+Vigtigt: Tag IKKE hele projektet i context paa een gang.
 
-1. AGENTS.md
-2. PROJECT_STATUS.md
-3. SESSION_NOTES.md
-4. NEXT_STEPS.md
-5. ROADMAP.md
-6. PHASE3_SMOKE_TEST.md
-7. package.json
+Start med:
 
-Arbejdsmåde:
+1. Koer `git status --short`.
+2. Laes kun:
+   - AGENTS.md
+   - PROJECT_STATUS.md
+   - SESSION_NOTES.md
+   - NEXT_STEPS.md
+   - ROADMAP.md
+   - PHASE3_SMOKE_TEST.md
+   - package.json
 
-- Tjek Expo SDK 56 docs før Expo/React Native-kodeændringer.
+Arbejdsmode:
+
+- Roer ikke unrelated aendringer.
+- Der ligger en unrelated aendring i `../.idea/caches/deviceStreaming.xml`; lad den vaere.
+- Tjek Expo SDK 56 docs foer Expo/React Native-kodeaendringer.
 - Start ikke Expo-serveren, medmindre jeg beder om det.
-- Rør ikke unrelated ændringer og revert ikke mine ændringer.
-- Hold synligt UI på dansk.
-- Bevar white/gray/emerald designretningen.
-- Efter kodeændringer skal du køre: npm exec tsc -- --noEmit
-- Hvis npm/node mangler i PATH, brug fallbacken fra SESSION_NOTES.md.
-- Ved Supabase/Auth/RLS/Storage/database-arbejde: brug Supabase MCP/connector hvis tilgængelig, og verificér med konkrete queries/tests.
-- Efter meningsfuld fremdrift: opdater relevante markdown-filer.
-- Hold markdown-filerne korte og rene. Fjern gammel støj i stedet for at tilføje lange historiske noter.
+- Hold synligt UI paa dansk.
+- Bevar white/gray/emerald-retningen.
+- Efter kodeaendringer: koer `npm exec tsc -- --noEmit`.
+- Hvis Node/npm mangler i PATH, brug fallbacken fra SESSION_NOTES.md.
+- Ved Supabase/Auth/RLS/Storage/database: brug Supabase MCP/connector hvis muligt og verificer med konkrete queries/tests.
+- Efter meningsfuld fremdrift: opdater relevante markdown-filer kort og aktuelt.
+- Fjern gammel stoej fra markdown i stedet for at tilfoeje lange historiske noter.
 
 Kort status:
 
 - Opskriftskernen virker: list/detail/create/edit/delete, ingredienser, trin, tags og billeder.
 - Real Supabase auth virker.
 - Supabase migrations og RLS smoke tests er verificeret.
-- Opdag findes til offentlige opskrifter fra andre brugere.
+- `Opdag` viser offentlige opskrifter fra andre brugere.
+- `Opdag` smoke-test med `agurk` er bekraeftet paa device.
 - Bookmark og like er adskilt:
-  - saved_recipes.is_saved = bogmærke / Gemte
-  - saved_recipes.is_starred = heart/like / recipes.like_count
-- Opskrifter er kun opskriftsbog:
-  - filtre: Alle, Mine, Gemte
-  - ingen pin/like-filtre eller pin/like-handlinger
-  - like alene må ikke få en public opskrift ind i Opskrifter
-- Bookmark/like handlinger er smoothere med optimistisk UI og silent background refetch.
-- Opskrifter/Opdag beholder kort synlige under refresh og viser retry-banner ved load-fejl.
-- Main tab copy og RecipeCard fallback copy ligger nu i locale-filer.
+  - `saved_recipes.is_saved` = bogmaerke / `Gemte`
+  - `saved_recipes.is_starred` = heart/like / `recipes.like_count`
+- `Opskrifter` er kun opskriftsbog:
+  - filtre: `Alle`, `Mine`, `Gemte`
+  - ingen pin/like-filtre
+  - ingen pin/like-inline-actions
+  - like alene maa ikke faa en public opskrift ind i `Opskrifter`
+- Synlige tabs er `Opskrifter`, `Opdag`, `Tilbud`.
+- Opret opskrift er en floating knap kun i `Opskrifter`.
+- Profil/account-ikon findes i `Opskrifter`, `Opdag`, og `Tilbud`.
+- Locale/mojibake pass er lavet for de vigtigste app-omraader.
+- Phase 4 Standardopskrifter er startet:
+  - `Standard` filter er implementeret, men skjult indtil der findes standardopskrifter.
+  - Supabase har aktuelt `0` standardopskrifter.
+  - RLS blokerer authenticated brugere fra at update/delete standardopskrift-data.
+- Seneste checks passer: `npm exec tsc -- --noEmit`.
 
-Opdag smoke test status:
+Naeste step:
 
-- Oliver har public recipe `agurk`.
-- `test@example.com` kunne se og like den i Opdag.
-- Like tændte ikke bookmark.
-- Supabase viste `is_saved = false`, `is_starred = true`, `like_count = 1`.
-- Like alene fik ikke `agurk` ind i Opskrifter.
-- Bookmark fik den ind i Gemte.
-- Fjernelse af bookmark + like fjernede den fra Opskrifter.
-- Supabase bekræfter clean final state for `agurk`: `like_count = 0` og ingen saved/liked row for `test@example.com`.
-
-Næste bedste opgave:
-
-1. Bekræft på device at `agurk` stadig findes i Opdag efter cleanup.
-2. Test søgning, tag-filter og sortering i Opdag hvis det ikke allerede er gjort.
-3. Bekræft at Opskrifter ikke viser pin/like UI.
-4. Scroll Opskrifter og Opdag og bekræft at headers ikke overlapper kort.
-5. Når Opdag smoke test er helt lukket: fortsæt ROADMAP.md Phase 3 polish eller vælg næste produktspor.
+1. Faa mig foerst til at verificere paa device, hvis det ikke allerede er gjort:
+   - `Opskrifter` starter i toppen efter bogmaerkning fra `Opdag`.
+   - skift mellem `Mine` / `Alle` / `Gemte` starter i toppen og foeles ikke for langsomt.
+   - search/tag/sort i `Opskrifter` starter i toppen.
+   - floating create-knappen er kun i `Opskrifter`.
+   - account-ikon virker i `Opskrifter`, `Opdag`, og `Tilbud`.
+2. Hvis noget fejler, laes kun relevante filer fra NEXT_STEPS.md og ret smaat.
+3. Fortsaet derefter Phase 4 Standardopskrifter:
+   - beslut seed/ownership model,
+   - tilfoej en lille seed-set,
+   - verificer bookmark til `Gemte`,
+   - byg `Lav min egen version`.
 
 Testbrugere:
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Modal,
   Pressable,
@@ -10,30 +10,35 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
-import { FlashList } from "@shopify/flash-list";
+import { useFocusEffect, useRouter } from "expo-router";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import debounce from "lodash.debounce";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { theme } from "../../constants/theme";
 import RecipeCard from "../../components/recipes/RecipeCard";
-import { useRecipes } from "../../lib/hooks/useRecipes";
+import AccountMenuButton from "../../components/navigation/AccountMenuButton";
+import { useHasStandardRecipes, useRecipes } from "../../lib/hooks/useRecipes";
 import { t } from "../../lib/i18n";
 import { useAuth } from "../../lib/hooks/useAuth";
+import type { RecipeWithDetails } from "../../types";
 
-type SavedFilter = "all" | "mine" | "saved";
+type SavedFilter = "all" | "mine" | "saved" | "standard";
 type SortBy = "newest" | "oldest" | "name_az" | "shortest_prep";
 
 export default function OpskrifterScreen() {
   const router = useRouter();
-  const { isAdmin, isSupabaseUser, signOut } = useAuth();
+  const listRef = useRef<FlashListRef<RecipeWithDetails>>(null);
+  const resetTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const { isAdmin, isSupabaseUser } = useAuth();
+  const hasStandardRecipes = useHasStandardRecipes();
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [tag, setTag] = useState<string | undefined>(undefined);
   const [savedFilter, setSavedFilter] = useState<SavedFilter>("mine");
   const [sortBy, setSortBy] = useState<SortBy>("newest");
   const [sortOpen, setSortOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
+  const [listHiddenForReset, setListHiddenForReset] = useState(false);
 
   const { recipes, loading, error, refetch } = useRecipes({
     search,
@@ -57,6 +62,45 @@ export default function OpskrifterScreen() {
     };
   }, [debouncedSetSearch]);
 
+  const scrollRecipesToTop = useCallback(() => {
+    listRef.current?.scrollToTop({ animated: false });
+  }, []);
+
+  const clearResetTimers = useCallback(() => {
+    resetTimersRef.current.forEach((timer) => clearTimeout(timer));
+    resetTimersRef.current = [];
+  }, []);
+
+  const resetListPosition = useCallback(
+    () => {
+      clearResetTimers();
+      setListHiddenForReset(true);
+      scrollRecipesToTop();
+
+      const resetTimers = [16, 48].map((delay) =>
+        setTimeout(scrollRecipesToTop, delay),
+      );
+      const showTimer = setTimeout(() => {
+        scrollRecipesToTop();
+        setListHiddenForReset(false);
+      }, 72);
+
+      resetTimersRef.current = [...resetTimers, showTimer];
+    },
+    [clearResetTimers, scrollRecipesToTop],
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      resetListPosition();
+
+      return () => {
+        clearResetTimers();
+        setListHiddenForReset(false);
+      };
+    }, [clearResetTimers, resetListPosition]),
+  );
+
   const tags = Array.from(
     new Set(
       (recipes || []).flatMap((recipe) => recipe.tags.map((item) => item.tag)),
@@ -67,9 +111,14 @@ export default function OpskrifterScreen() {
     { key: "all", label: t("recipes.scopes.all") },
     { key: "mine", label: t("recipes.scopes.mine") },
     { key: "saved", label: t("recipes.scopes.saved") },
+    { key: "standard", label: t("recipes.scopes.standard") },
   ];
 
   const filterChips = allFilterChips.filter((chip) => {
+    if (chip.key === "standard") {
+      return hasStandardRecipes;
+    }
+
     if (isSupabaseUser) {
       return true;
     }
@@ -87,9 +136,11 @@ export default function OpskrifterScreen() {
   const emptyMessage =
     savedFilter === "saved"
       ? t("common.no_saved_recipes")
+      : savedFilter === "standard"
+        ? t("recipes.empty.standard")
       : search || tag
         ? t("common.no_results_for_search")
-        : "Ingen opskrifter endnu";
+        : t("recipes.empty.default");
 
   useEffect(() => {
     if (
@@ -99,8 +150,28 @@ export default function OpskrifterScreen() {
     }
   }, [isSupabaseUser, savedFilter]);
 
+  useEffect(() => {
+    if (savedFilter === "standard" && !hasStandardRecipes) {
+      setSavedFilter("all");
+    }
+  }, [hasStandardRecipes, savedFilter]);
+
   const isInitialLoading = loading && recipes.length === 0;
   const listData = recipes;
+  const listResetKey = [
+    savedFilter,
+    tag ?? "all-tags",
+    sortBy,
+    search,
+  ].join(":");
+
+  const handleTagPress = useCallback(
+    (nextTag: string | undefined) => {
+      scrollRecipesToTop();
+      setTag(nextTag);
+    },
+    [scrollRecipesToTop],
+  );
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -122,20 +193,7 @@ export default function OpskrifterScreen() {
             </View>
           </View>
 
-          <TouchableOpacity
-            style={styles.profileIconButton}
-            activeOpacity={0.85}
-            onPress={() => setAccountOpen(true)}
-          >
-            <View style={styles.profileIconWrap}>
-              <Ionicons
-                name="person-circle-outline"
-                size={22}
-                color={theme.colors.neutral[700]}
-              />
-              {isAdmin ? <View style={styles.profileBadge} /> : null}
-            </View>
-          </TouchableOpacity>
+          <AccountMenuButton />
         </View>
 
         <View style={styles.searchShell}>
@@ -172,7 +230,12 @@ export default function OpskrifterScreen() {
                   styles.filterChip,
                   active ? styles.filterChipActive : null,
                 ]}
-                onPress={() => setSavedFilter(chip.key)}
+                onPress={() => {
+                  if (savedFilter !== chip.key) {
+                    scrollRecipesToTop();
+                    setSavedFilter(chip.key);
+                  }
+                }}
                 activeOpacity={0.85}
               >
                 <Text
@@ -225,7 +288,11 @@ export default function OpskrifterScreen() {
                   styles.tagButton,
                   !tag ? styles.tagButtonActive : null,
                 ]}
-                onPress={() => setTag(undefined)}
+                onPress={() => {
+                  if (tag) {
+                    handleTagPress(undefined);
+                  }
+                }}
                 activeOpacity={0.85}
               >
                 <Text
@@ -244,7 +311,7 @@ export default function OpskrifterScreen() {
                     styles.tagButton,
                     tag === item ? styles.tagButtonActive : null,
                   ]}
-                  onPress={() => setTag(item === tag ? undefined : item)}
+                  onPress={() => handleTagPress(item === tag ? undefined : item)}
                   activeOpacity={0.85}
                 >
                   <Text
@@ -285,8 +352,10 @@ export default function OpskrifterScreen() {
       </View>
 
       <FlashList
+        key={listResetKey}
+        ref={listRef}
         data={listData}
-        style={styles.list}
+        style={listHiddenForReset ? styles.listResetHidden : styles.list}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <RecipeCard
@@ -338,6 +407,15 @@ export default function OpskrifterScreen() {
         }
       />
 
+      <Pressable
+        style={styles.floatingCreateButton}
+        onPress={() => router.push("/recipes/create")}
+        accessibilityRole="button"
+        accessibilityLabel={t("recipes.create.title")}
+      >
+        <Ionicons name="add" size={28} color="#fff" />
+      </Pressable>
+
       <Modal
         visible={sortOpen}
         transparent
@@ -358,7 +436,10 @@ export default function OpskrifterScreen() {
                   key={option.key}
                   style={[styles.sortItem, active ? styles.sortItemActive : null]}
                   onPress={() => {
-                    setSortBy(option.key);
+                    if (sortBy !== option.key) {
+                      scrollRecipesToTop();
+                      setSortBy(option.key);
+                    }
                     setSortOpen(false);
                   }}
                   activeOpacity={0.85}
@@ -392,85 +473,6 @@ export default function OpskrifterScreen() {
         </Pressable>
       </Modal>
 
-      <Modal
-        visible={accountOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setAccountOpen(false)}
-      >
-        <Pressable
-          style={styles.modalBackdrop}
-          onPress={() => setAccountOpen(false)}
-        >
-          <Pressable style={styles.sortSheet} onPress={() => undefined}>
-            <View style={styles.sheetHandle} />
-            <Text style={styles.sortTitle}>
-              {isAdmin ? t("recipes.admin.title") : t("recipes.admin.accountTitle")}
-            </Text>
-            <Text style={styles.accountBody}>
-              {isAdmin
-                ? t("recipes.admin.localBody")
-                : t("recipes.admin.realBody")}
-            </Text>
-
-            {isSupabaseUser ? (
-              <TouchableOpacity
-                style={styles.accountPrimaryButton}
-                onPress={() => {
-                  setAccountOpen(false);
-                  router.push("/profile");
-                }}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.accountPrimaryButtonText}>
-                  {t("recipes.admin.profile")}
-                </Text>
-              </TouchableOpacity>
-            ) : null}
-
-            {isAdmin ? (
-              <TouchableOpacity
-                style={styles.accountPrimaryButton}
-                onPress={async () => {
-                  setAccountOpen(false);
-                  await signOut();
-                  router.replace("/login");
-                }}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.accountPrimaryButtonText}>
-                  {t("recipes.admin.switchAccount")}
-                </Text>
-              </TouchableOpacity>
-            ) : null}
-
-            <TouchableOpacity
-              style={styles.sortItem}
-              onPress={async () => {
-                setAccountOpen(false);
-                await signOut();
-                router.replace("/login");
-              }}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.sortItemText}>{t("recipes.admin.logout")}</Text>
-              <Ionicons
-                name="log-out-outline"
-                size={18}
-                color={theme.colors.neutral[700]}
-              />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.sortCancel}
-              onPress={() => setAccountOpen(false)}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.sortCancelText}>{t("common.cancel")}</Text>
-            </TouchableOpacity>
-          </Pressable>
-        </Pressable>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -519,32 +521,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
     color: theme.colors.neutral[500],
     fontSize: theme.typography.sizes.sm,
-  },
-  profileIconButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: theme.colors.neutral[200],
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  profileIconWrap: {
-    position: "relative",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  profileBadge: {
-    position: "absolute",
-    top: 1,
-    right: -1,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: theme.colors.secondary.main,
-    borderWidth: 1.5,
-    borderColor: "#fff",
   },
   searchShell: {
     minHeight: 54,
@@ -690,12 +666,30 @@ const styles = StyleSheet.create({
   list: {
     flex: 1,
   },
+  listResetHidden: {
+    flex: 1,
+    opacity: 0,
+  },
   listContent: {
     paddingBottom: 132,
     flexGrow: 1,
   },
   listContentEmpty: {
     paddingBottom: 120,
+  },
+  floatingCreateButton: {
+    position: "absolute",
+    right: theme.spacing.lg,
+    bottom: 106,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: theme.colors.secondary.main,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 4,
+    borderColor: "#fff",
+    ...theme.shadows.lg,
   },
   loadingContainer: {
     paddingHorizontal: theme.spacing.md,
@@ -782,23 +776,6 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: theme.colors.neutral[900],
     marginBottom: theme.spacing.md,
-  },
-  accountBody: {
-    color: theme.colors.neutral[600],
-    lineHeight: theme.typography.lineHeights.base,
-    marginBottom: theme.spacing.md,
-  },
-  accountPrimaryButton: {
-    minHeight: 50,
-    borderRadius: theme.borderRadius.full,
-    backgroundColor: theme.colors.secondary.main,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: theme.spacing.sm,
-  },
-  accountPrimaryButtonText: {
-    color: "#fff",
-    fontWeight: "700",
   },
   sortItem: {
     minHeight: 52,

@@ -1,106 +1,113 @@
 # Roadmap
 
-## Product Goal
+## Goal
 
 MadApp should become a Danish mobile app where users can:
 
-- keep their own recipe book,
-- discover and save public recipes from other users,
-- later use standard recipes as a starting point,
-- later track pantry items,
-- later compare ingredient prices and offers from Danish supermarkets.
+- save and manage their own recipes,
+- discover public recipes from others,
+- use app-provided standard recipes as inspiration,
+- track pantry items,
+- compare prices/offers,
+- build shopping lists from recipes and pantry data.
 
-## Current Phase: Phase 3 - Stabilize Recipes and Opdag
+## Phase 3 - Stabilize Recipes and Opdag
 
-Goal: the recipe core and first discovery flow should feel reliable on a real phone.
+Status: nearly complete.
 
-### Done
+Done:
 
 - Supabase auth and local admin mode.
-- Recipe CRUD with ingredients, steps, tags, images.
-- Supabase recipe-core migrations applied and verified.
-- RLS smoke tests passed for ownership and public-read behavior.
-- Image upload/remove/replace/delete cleanup works after Storage SELECT policy.
-- `Opdag` tab exists for public recipes.
-- Public/private recipe toggle exists in create/edit.
-- Bookmark and like are decoupled.
-- `Opskrifter` is a clean recipe book tab:
-  - filters: `Alle`, `Mine`, `Gemte`,
-  - no pin or like UI.
+- Recipe CRUD with ingredients, steps, tags, and images.
+- Supabase migrations and RLS smoke tests verified.
+- Public/private recipes.
+- `Opdag` public recipe discovery.
+- Bookmark and like are separate.
+- `Opskrifter` is a clean recipe book: `Alle`, `Mine`, `Gemte`.
+- Like-only public recipes stay out of `Opskrifter`.
+- Real-device `Opdag` smoke test passed with `agurk`.
+- Shared account icon across visible tabs.
+- Floating create button only in `Opskrifter`.
+- Main visible copy localized and mojibake cleanup completed.
 
-### Still To Finish
+Remaining:
 
-- Final real-device Opdag smoke test.
-- Confirm static headers and card scrolling on device.
-- Clean up or intentionally keep the one old orphan Storage object.
-- Polish loading, empty, and error states.
-- Move remaining hardcoded UI strings into locale files where useful.
+- Final device feel check for `Opskrifter` top reset/loading after bookmark and filter changes.
+- Decide whether to remove or keep the old orphan Storage object.
+- Keep polishing small loading/empty/error states when touched.
 
-## Phase 4 - Standard Recipes
+## Phase 4 - Standardopskrifter
 
-Goal: users can start from app-provided recipes and save or adapt them.
+Recommended next phase.
 
-Planned work:
+Goal: users can browse app-provided recipes, save them, or copy them into their own recipe book.
 
-- Decide how standard recipes are owned/seeded.
+Started:
+
+- `Opskrifter` supports a `Standard` filter that appears only when standard recipes exist.
+- Supabase currently has `0` standard recipes.
+- Existing RLS/grants allow authenticated users to read standard recipes.
+- RLS blocks authenticated users from updating/deleting standard recipe data.
+
+Planned:
+
+- Decide seed/ownership model for standard recipes.
 - Use `recipes.is_standard` for read-only standard recipes.
-- Add `Standard` filter to `Opskrifter` when data exists.
-- Let users save standard recipes to `Gemte`.
-- Add "Lav min egen version" to copy a standard recipe into the user's own recipes.
-- Verify RLS so users cannot edit/delete standard recipes.
+- Let users bookmark standard recipes into `Gemte`.
+- Add `Lav min egen version` to copy a standard recipe.
+- Verify device flow with seeded standard recipes.
 
 ## Phase 5 - Community Polish
 
-Goal: make Opdag feel like a simple community feed.
+Goal: make `Opdag` feel like a simple community feed.
 
-Planned work:
+Planned:
 
 - Improve author display and public recipe detail UX.
-- Add clear public/private status on owned recipes.
+- Show clear public/private status on owned recipes.
 - Add report/hide flow for light moderation.
-- Consider pagination for public recipes.
+- Consider pagination.
 - Keep bookmark and like independent.
-- Keep liked-only recipes out of `Opskrifter`.
 
 ## Phase 6 - Lager
 
 Goal: users can track ingredients they already have.
 
-Planned work:
+Planned:
 
-- Build CRUD UI for `pantry_items`.
-- Add quick add, search, quantity, unit, barcode, expiry date.
+- CRUD UI for `pantry_items`.
+- Quick add, search, quantity, unit, barcode, expiry date.
 - Group by category or expiry.
 - Later match pantry items against recipes.
 
-## Phase 7 - Prices and Offers
+## Phase 7 - Priser/Tilbud
 
 Goal: help users find cheaper ingredients.
 
-Planned work:
+Planned:
 
 - Choose data source for Danish supermarket prices/offers.
 - Start with a small set of chains.
 - Normalize ingredient names.
 - Match recipe ingredients to products/offers.
-- Show estimated recipe price and relevant offers.
+- Show estimated recipe price.
 
 ## Phase 8 - Shopping List
 
 Goal: connect recipes, pantry, and prices.
 
-Planned work:
+Planned:
 
-- Generate shopping list from one or more recipes.
+- Generate shopping list from recipes.
 - Subtract pantry items.
 - Group by store/category.
-- Mark items as bought and optionally add them to pantry.
+- Mark items as bought and optionally add to pantry.
 
 ## Phase 9 - Beta Polish
 
-Goal: app is ready for real beta use.
+Goal: prepare for real beta use.
 
-Planned work:
+Planned:
 
 - Full auth/recipe/image/community/pantry/prices test pass.
 - RLS/security review.
@@ -108,11 +115,3 @@ Planned work:
 - App icon and splash.
 - EAS build setup.
 - Internal Android/iOS testing.
-
-## Recommended Next Product Decision
-
-After the Opdag smoke test passes, choose between:
-
-1. Standard recipes, because they strengthen the recipe-book concept.
-2. Community polish, because Opdag is already partially built.
-3. Lager, because it sets up later shopping and price features.

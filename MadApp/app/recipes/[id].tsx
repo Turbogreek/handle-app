@@ -13,6 +13,7 @@ import { theme } from "../../constants/theme";
 import { useAuth } from "../../lib/hooks/useAuth";
 import { useRecipe } from "../../lib/hooks/useRecipes";
 import { useSavedRecipe } from "../../lib/hooks/useSavedRecipe";
+import { t } from "../../lib/i18n";
 
 function formatTimer(seconds: number) {
   const minutes = Math.floor(seconds / 60);
@@ -146,9 +147,9 @@ export default function RecipeDetail() {
   if (error || !recipe) {
     return (
       <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>Kunne ikke hente opskriften.</Text>
+        <Text style={styles.errorText}>{t("recipes.detail.loadError")}</Text>
         <TouchableOpacity style={styles.errorButton} onPress={refetch}>
-          <Text style={styles.errorButtonText}>Prøv igen</Text>
+          <Text style={styles.errorButtonText}>{t("common.retry")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -194,7 +195,7 @@ export default function RecipeDetail() {
             </View>
           </View>
           <View style={styles.titleContainer}>
-            <Text style={styles.eyebrow}>Opskrift</Text>
+            <Text style={styles.eyebrow}>{t("recipes.card.fallbackTag")}</Text>
             <Text style={styles.title}>{recipe.title}</Text>
           </View>
         </ImageBackground>
@@ -211,7 +212,7 @@ export default function RecipeDetail() {
                   color={theme.colors.neutral[700]}
                 />
                 <Text style={styles.metaChipText}>
-                  {recipe.prep_time_min} min
+                  {t("recipes.card.prepTime", { minutes: recipe.prep_time_min })}
                 </Text>
               </View>
             ) : null}
@@ -221,7 +222,9 @@ export default function RecipeDetail() {
                 size={16}
                 color={theme.colors.neutral[700]}
               />
-              <Text style={styles.metaChipText}>{servingsLabel} portioner</Text>
+              <Text style={styles.metaChipText}>
+                {t("recipes.card.servings", { count: servingsLabel })}
+              </Text>
             </View>
           </View>
           {canManageSavedRecipes ? (
@@ -282,12 +285,14 @@ export default function RecipeDetail() {
               </TouchableOpacity>
             </View>
           ) : isAdmin ? (
-            <Text style={styles.adminHint}>Gemning og favoritter kræver en rigtig konto.</Text>
+            <Text style={styles.adminHint}>
+              {t("recipes.detail.adminSaveHint")}
+            </Text>
           ) : null}
         </View>
 
         <View style={styles.servingsSection}>
-          <Text style={styles.servingsLabel}>Tilpas portioner</Text>
+          <Text style={styles.servingsLabel}>{t("recipes.detail.adjustServings")}</Text>
           <View style={styles.servingsControls}>
             <TouchableOpacity
               style={styles.servingsButton}
@@ -323,9 +328,9 @@ export default function RecipeDetail() {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Ingredienser</Text>
+        <Text style={styles.sectionTitle}>{t("recipes.detail.ingredientsTitle")}</Text>
         <Text style={styles.sectionHint}>
-          Tryk på en ingrediens for at markere den som klaret.
+          {t("recipes.detail.ingredientsHint")}
         </Text>
         {recipe.ingredients.map((ingredient) => {
           const isChecked = checkedIngredients.has(ingredient.id);
@@ -364,9 +369,9 @@ export default function RecipeDetail() {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Fremgangsmåde</Text>
+        <Text style={styles.sectionTitle}>{t("recipes.detail.stepsTitle")}</Text>
         <Text style={styles.sectionHint}>
-          Marker et trin som færdigt, og start timeren når du har brug for den.
+          {t("recipes.detail.stepsHint")}
         </Text>
         {recipe.steps.map((step, index) => {
           const isDone = completedSteps.has(step.id);
@@ -420,8 +425,10 @@ export default function RecipeDetail() {
                       ]}
                     >
                       {isActiveTimer
-                        ? `Timer ${formatTimer(remainingSeconds)}`
-                        : "Start timer"}
+                        ? t("recipes.detail.timerRunning", {
+                            time: formatTimer(remainingSeconds),
+                          })
+                        : t("recipes.detail.startTimer")}
                     </Text>
                   </TouchableOpacity>
                 </View>

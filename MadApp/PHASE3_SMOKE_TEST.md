@@ -1,56 +1,40 @@
 # Phase 3 Smoke Test
 
-Use a real device and real Supabase users. Do not use local admin for these checks.
+Use real device and real Supabase users.
 
-## Recipe CRUD
+## Already Confirmed
 
-1. Create a recipe with title, description, image, two ingredients, two steps, and a tag.
-2. Add one extra blank ingredient row and one extra blank step row before saving.
-3. Confirm blank rows do not block save and are not shown afterward.
-4. Confirm a typed-but-uncommitted tag is saved.
-5. Reopen the recipe and confirm ingredient/step order is preserved.
-6. Edit by deleting one ingredient, one step, and one tag.
-7. Save and confirm child rows are rewritten correctly.
+- Recipe CRUD works.
+- Ingredients, steps, tags, image flows work.
+- Blank ingredient/step rows do not block save.
+- Pending tag text is saved.
+- Image remove/replace/delete cleanup works after Storage policy fix.
+- Cross-user private recipe reads are blocked.
+- Public recipe reads and saves work.
+- `Opdag` shows Oliver's public recipe `agurk` to `test@example.com`.
+- `Opdag` search, tag filter, and sorting work.
+- Heart/like does not turn on bookmark.
+- Like alone does not add public recipes to `Opskrifter`.
+- Bookmark adds public recipes to `Opskrifter` / `Gemte`.
+- Removing bookmark removes public recipes from `Opskrifter`.
+- `agurk` was cleaned back to `like_count = 0` with no saved/liked row for `test@example.com`.
+- `Opskrifter` has no pin/like filters or actions.
+- `Opskrifter` and `Opdag` scroll layout has no header/card overlap.
 
-## Images
+## Still To Confirm
 
-1. Edit a recipe with an image and save without changing it; image should remain.
-2. Press `Fjern`, save, and confirm `image_url` becomes `null`.
-3. Replace an image and confirm the old Storage object is removed.
-4. Delete a recipe with an image and confirm the linked Storage object is removed.
-5. Note: one old pre-fix orphan Storage object may still exist.
+- `Opskrifter` starts at top after returning from `Opdag` after bookmarking.
+- `Opskrifter` starts at top after switching `Mine` / `Alle` / `Gemte`.
+- The brief reset/loading feel is acceptable.
+- Floating create button appears only in `Opskrifter`.
+- Account icon works in `Opskrifter`, `Opdag`, and `Tilbud`.
 
-## Opdag / Marketplace
+## Optional Later
 
-Current target: Oliver's public recipe `agurk`.
+- Clean up or intentionally keep the one old orphan Storage object.
 
-1. Oliver publishes a recipe with `Del i Opdag`.
-2. `test@example.com` logs in and sees it in `Opdag`.
-3. Search, tag filter, and sorting work.
-4. Heart/like does not turn on bookmark. Confirmed for `agurk`.
-5. `recipes.like_count` increments for the liked recipe. Confirmed: `like_count = 1`.
-6. Like alone does not add the recipe to `Opskrifter`. Confirmed on device.
-7. Bookmark adds it to `Opskrifter` / `Gemte`. Confirmed on device.
-8. Removing bookmark removes it from `Opskrifter`. Confirmed on device.
-9. Removing both bookmark and like leaves it visible in `Opdag`.
-   Supabase confirms clean final state for `agurk`: `like_count = 0` and no
-   saved/liked row for `test@example.com`.
-10. `Opskrifter` has no pin or like filters/actions.
+## Phase 4 Note
 
-## Cross-User Safety
-
-1. Test user cannot see Oliver's private recipes.
-2. Test user cannot edit/delete another user's recipe.
-3. Test user cannot update/delete another user's ingredients, steps, tags, or saved row.
-4. Public reads and saves still work.
-
-## Layout
-
-1. Scroll `Opskrifter`; header/search/filter stay visible and cards do not overlap.
-2. Scroll `Opdag`; header/search/filter stay visible and cards do not overlap.
-
-## After Test
-
-- Update `PROJECT_STATUS.md`, `SESSION_NOTES.md`, and `NEXT_STEPS.md`.
-- Update `ROADMAP.md` only if product direction changed.
-- Run `npm exec tsc -- --noEmit` after any code fix.
+- Standardopskrifter has started after Phase 3 stabilization.
+- `Standard` filter support exists but is hidden until standard recipes exist.
+- RLS smoke test confirms authenticated users can read standard recipes but cannot update/delete their recipe, ingredient, step, or tag rows.

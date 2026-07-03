@@ -12,6 +12,7 @@ import Toast from "../../components/ui/Toast";
 import { theme } from "../../constants/theme";
 import { useAuth } from "../../lib/hooks/useAuth";
 import { createRecipe } from "../../lib/hooks/useRecipeMutations";
+import { t } from "../../lib/i18n";
 import type { RecipeFormData } from "../../lib/schemas/recipe.schema";
 
 type ToastState = {
@@ -27,13 +28,13 @@ export default function CreateRecipe() {
 
   const modeNotice = isAdmin
     ? {
-        title: "Admin-test gemmer lokalt",
-        body: "Opskrifter og billeder gemmes kun på denne enhed under udvikling. Gemning, favoritter og billedupload til skyen kræver en rigtig konto.",
+        title: t("recipes.create.adminNoticeTitle"),
+        body: t("recipes.create.adminNoticeBody"),
       }
     : isSupabaseUser
       ? {
-          title: "Gemmes på din konto",
-          body: "Opskriften gemmes i Supabase, og nye billeder uploades til appens delte lager.",
+          title: t("recipes.create.accountNoticeTitle"),
+          body: t("recipes.create.accountNoticeBody"),
         }
       : undefined;
 
@@ -49,7 +50,7 @@ export default function CreateRecipe() {
   const handleSubmit = async (data: RecipeFormData) => {
     if (!user) {
       setToast({
-        message: "Du skal være logget ind for at gemme en opskrift.",
+        message: t("recipes.create.loginRequired"),
         type: "error",
       });
       return;
@@ -62,7 +63,7 @@ export default function CreateRecipe() {
       router.replace(`/recipes/${recipeId}`);
     } catch {
       setToast({
-        message: "Kunne ikke gemme opskriften eller billedet. Prøv igen.",
+        message: t("recipes.create.saveError"),
         type: "error",
       });
     } finally {
@@ -72,7 +73,7 @@ export default function CreateRecipe() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Ny opskrift" }} />
+      <Stack.Screen options={{ title: t("recipes.create.title") }} />
       <View style={styles.container}>
         <KeyboardAvoidingView
           style={styles.container}
@@ -86,9 +87,9 @@ export default function CreateRecipe() {
             <RecipeForm
               onSubmit={handleSubmit}
               isLoading={isLoading}
-              submitLabel="Opret opskrift"
+              submitLabel={t("recipes.create.submit")}
               manualImageUrlEnabled={isAdmin}
-              manualImageUrlHint="Emulatoren kan miste forbindelsen til Galleri. Indsæt et billedlink her for at teste lokal admin-flow uden upload."
+              manualImageUrlHint={t("recipes.create.manualImageHint")}
               modeNotice={modeNotice}
             />
           </ScrollView>

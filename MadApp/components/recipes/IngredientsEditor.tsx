@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "../../constants/theme";
+import { t } from "../../lib/i18n";
 import type { RecipeFormData } from "../../lib/schemas/recipe.schema";
 
 type IngredientItem = RecipeFormData["ingredients"][number];
@@ -109,7 +110,7 @@ export default function IngredientsEditor({ value, onChange }: Props) {
           <TextInput
             value={item.amount != null ? `${item.amount}` : ""}
             onChangeText={(text) => updateItem(index, "amount", text)}
-            placeholder="Mængde"
+            placeholder={t("recipes.ingredients.amountPlaceholder")}
             placeholderTextColor={theme.colors.neutral[400]}
             keyboardType="decimal-pad"
             style={[styles.input, styles.amountInput]}
@@ -118,7 +119,7 @@ export default function IngredientsEditor({ value, onChange }: Props) {
           <TextInput
             value={item.unit ?? ""}
             onChangeText={(text) => updateItem(index, "unit", text)}
-            placeholder="g / ml / stk"
+            placeholder={t("recipes.ingredients.unitPlaceholder")}
             placeholderTextColor={theme.colors.neutral[400]}
             style={[styles.input, styles.unitInput]}
           />
@@ -129,7 +130,7 @@ export default function IngredientsEditor({ value, onChange }: Props) {
             }}
             value={item.name}
             onChangeText={(text) => updateItem(index, "name", text)}
-            placeholder="Ingrediensnavn"
+            placeholder={t("recipes.ingredients.namePlaceholder")}
             placeholderTextColor={theme.colors.neutral[400]}
             style={[styles.input, styles.nameInput]}
           />
@@ -159,9 +160,13 @@ export default function IngredientsEditor({ value, onChange }: Props) {
         disabled={items.length >= 50}
       >
         <Ionicons name="add" size={18} color={theme.colors.secondary.dark} />
-        <Text style={styles.addButtonText}>Tilføj ingrediens</Text>
+        <Text style={styles.addButtonText}>
+          {t("recipes.ingredients.add")}
+        </Text>
       </TouchableOpacity>
-      <Text style={styles.helperText}>{items.length}/50 ingredienser</Text>
+      <Text style={styles.helperText}>
+        {t("recipes.ingredients.counter", { count: items.length })}
+      </Text>
     </View>
   );
 }
